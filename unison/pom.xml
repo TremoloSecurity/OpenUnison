@@ -145,6 +145,7 @@
 		<httpcore5.version>5.4.4</httpcore5.version>
 		<asm.version>9.11.1</asm.version>
 		<java-jwt.version>4.6.2</java-jwt.version>
+		<owasp-encoder.version>1.6.0</owasp-encoder.version>
 	</properties>
 
 	<repositories>

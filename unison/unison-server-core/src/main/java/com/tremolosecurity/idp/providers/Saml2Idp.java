@@ -59,6 +59,7 @@ import org.opensaml.saml.security.impl.SAMLSignatureProfileValidator;
 import org.opensaml.security.credential.BasicCredential;
 import org.opensaml.security.credential.UsageType;
 import org.opensaml.xmlsec.signature.support.SignatureValidator;
+import org.owasp.encoder.Encode;
 import org.stringtemplate.v4.ST;
 import org.w3c.dom.Element;
 import org.xml.sax.InputSource;
@@ -851,7 +852,13 @@ public class Saml2Idp implements IdentityProvider {
 
 		
 		ST st = new ST(this.saml2PostTemplate,'$','$');
-		st.add("relaystate", (String) request.getAttribute("relaystate"));
+		String relayState = (String) request.getAttribute("relaystate");
+		if (relayState != null) {
+			relayState = Encode.forHtmlAttribute(relayState);
+		} else {
+			relayState = "";
+		}
+		st.add("relaystate", relayState);
 		st.add("postdata",base64);
 		st.add("postaction",transaction.postToURL);
 		st.add("auth", cfg.getAuthFormsPath());
@@ -938,7 +945,13 @@ public class Saml2Idp implements IdentityProvider {
 
 		
 		ST st = new ST(this.saml2PostTemplate,'$','$');
-		st.add("relaystate", (String) request.getAttribute("relaystate"));
+		String relayState = (String) request.getAttribute("relaystate");
+		if (relayState != null) {
+			relayState = Encode.forHtmlAttribute(relayState);
+		} else {
+			relayState = "";
+		}
+		st.add("relaystate", relayState);
 		st.add("postdata",base64);
 		st.add("postaction",transaction.postToURL);
 		st.add("auth", cfg.getAuthFormsPath());
