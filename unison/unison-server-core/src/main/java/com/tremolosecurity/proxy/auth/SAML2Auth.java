@@ -46,6 +46,7 @@ import java.time.Instant;
 
 import com.novell.ldap.util.ByteArray;
 import com.tremolosecurity.proxy.auth.saml2.*;
+import com.tremolosecurity.util.LdapUtils;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -985,7 +986,8 @@ public class SAML2Auth implements AuthMechanism {
 			try {
 				if (authParams.get("dontLinkToLDAP") == null || authParams.get("dontLinkToLDAP").getValues().get(0).equalsIgnoreCase("false")) {
 					StringBuffer filter = new StringBuffer();
-					filter.append('(').append(ldapAttrib).append('=').append(assertion.getSubject().getNameID().getValue()).append(')');
+					filter.append('(').append(ldapAttrib).append('=').append(LdapUtils.escapeLdapFilterValue(assertion.getSubject().getNameID().getValue())).append(')');
+
 					
 					LDAPSearchResults res = myvd.search(AuthUtil.getChainRoot(cfgMgr,act), 2, filter.toString(), new ArrayList<String>());
 	
