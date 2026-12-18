@@ -32,6 +32,7 @@ import java.util.Base64;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import com.tremolosecurity.util.XMLUtils;
 import org.apache.http.client.config.CookieSpecs;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -151,9 +152,8 @@ public class Saml2MetadataLookup {
 			logger.warn(new StringBuilder().append("Metadata '").append(this.metadataURL).append("' has changed, updating").toString());
 		
 			InitializationService.initialize();
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			factory.setNamespaceAware(true);
-			DocumentBuilder builder = factory.newDocumentBuilder();
+
+			DocumentBuilder builder = XMLUtils.generateDocumentBuilder();
 			Element root = builder.parse(new InputSource(new ByteArrayInputStream(metadata.getBytes("UTF-8")))).getDocumentElement();
 			EntityDescriptor ed =  (EntityDescriptor) XMLObjectSupport.getUnmarshaller(root).unmarshall(root);
 			IDPSSODescriptor idp = ed.getIDPSSODescriptor("urn:oasis:names:tc:SAML:2.0:protocol");

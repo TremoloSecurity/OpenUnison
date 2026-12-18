@@ -60,6 +60,8 @@ import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+
+import com.tremolosecurity.util.XMLUtils;
 import jakarta.servlet.ServletException;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBElement;
@@ -537,10 +539,9 @@ public class OpenUnisonUtils {
 		
 		InitializationService.initialize();
 		
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setNamespaceAware(true);
+
 		
-		DocumentBuilder builder = factory.newDocumentBuilder();
+		DocumentBuilder builder = XMLUtils.generateDocumentBuilder();
 
 		Element root = builder
 				.parse(new InputSource(new InputStreamReader(new FileInputStream(metadataFile)))).getDocumentElement();
@@ -1074,10 +1075,9 @@ public class OpenUnisonUtils {
 		
 		InitializationService.initialize();
 		
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setNamespaceAware(true);
+
 		
-		DocumentBuilder builder = factory.newDocumentBuilder();
+		DocumentBuilder builder = XMLUtils.generateDocumentBuilder();
 
 		Element root = builder
 				.parse(new InputSource(new FileInputStream(pathToMetaData))).getDocumentElement();

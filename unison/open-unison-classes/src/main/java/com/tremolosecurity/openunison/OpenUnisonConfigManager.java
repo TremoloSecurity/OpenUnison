@@ -34,6 +34,8 @@ import java.util.Properties;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.net.ssl.KeyManagerFactory;
+
+import com.tremolosecurity.util.XMLUtils;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletContext;
 import jakarta.xml.bind.JAXBElement;
@@ -208,8 +210,8 @@ public class OpenUnisonConfigManager extends UnisonConfigManagerImpl {
 		
 		
 		
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-	    DocumentBuilder loader = factory.newDocumentBuilder();
+
+	    DocumentBuilder loader = XMLUtils.generateDocumentBuilder();
 	    Document document = loader.parse(in);
 	    
 	    DocumentTraversal traversal = (DocumentTraversal) document;

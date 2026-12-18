@@ -37,6 +37,8 @@ import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 
 import javax.security.cert.X509Certificate;
+
+import com.tremolosecurity.util.XMLUtils;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -187,12 +189,15 @@ public class Saml2Idp implements IdentityProvider {
 		
 		String action = (String) request.getAttribute(IDP.ACTION_NAME);
 		
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setNamespaceAware(true);
+
 		
 		if (action.equalsIgnoreCase("httpRedirect")) {
-			processGetAuthnReq(request, response, factory);
-		} else if (action.equalsIgnoreCase("completeFed")) {
+            try {
+                processGetAuthnReq(request, response, XMLUtils.generateDocumentBuilder());
+            } catch (ParserConfigurationException e) {
+				throw new ServletException("Could not do idp initiated federation",e);
+            }
+        } else if (action.equalsIgnoreCase("completeFed")) {
 			completeFederation(request, response);
 		} else if (action.equalsIgnoreCase("idpInit")) {
 			
@@ -313,7 +318,7 @@ public class Saml2Idp implements IdentityProvider {
 	}
 
 	private void processGetAuthnReq(HttpServletRequest request,
-			HttpServletResponse response, DocumentBuilderFactory factory)
+			HttpServletResponse response, DocumentBuilder builder)
 			throws ServletException {
 		try {
 			ProxyRequest pr = (ProxyRequest) request;
@@ -331,7 +336,7 @@ public class Saml2Idp implements IdentityProvider {
 			String relayState = request.getParameter("RelayState");
 			
 			
-			procAuthnReq(request, response, factory, saml, relayState);
+			procAuthnReq(request, response, builder, saml, relayState);
 			
 			
 			
@@ -345,7 +350,7 @@ public class Saml2Idp implements IdentityProvider {
 	}
 
 	private void processPostAuthnReq(HttpServletRequest request,
-			HttpServletResponse response, DocumentBuilderFactory factory)
+			HttpServletResponse response, DocumentBuilder builder)
 			throws ServletException {
 		try {
 			String saml = new String(Base64.decodeBase64(request.getParameter("SAMLRequest")));
@@ -364,7 +369,7 @@ public class Saml2Idp implements IdentityProvider {
 			String relayState = request.getParameter("RelayState");
 			
 			
-			procAuthnReq(request, response, factory, saml, relayState);
+			procAuthnReq(request, response, builder, saml, relayState);
 			
 			
 			
@@ -377,14 +382,14 @@ public class Saml2Idp implements IdentityProvider {
 	}
 	
 	private void procAuthnReq(HttpServletRequest request,
-			HttpServletResponse response, DocumentBuilderFactory factory,
+			HttpServletResponse response, DocumentBuilder builder,
 			String saml, String relayState)
 			throws ParserConfigurationException, SAXException, IOException,
 			UnmarshallingException, Exception, UnsupportedEncodingException,
 			NoSuchAlgorithmException, InvalidKeyException, SignatureException,
 			ServletException {
 		AuthnRequestUnmarshaller marshaller = new AuthnRequestUnmarshaller();
-		DocumentBuilder builder = factory.newDocumentBuilder();
+
 
 		Element root = builder
 				.parse(new InputSource(new StringReader(saml)))
@@ -588,14 +593,14 @@ public class Saml2Idp implements IdentityProvider {
 	@Override
 	public void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws IOException, ServletException {
-		
-		
-		
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setNamespaceAware(true);
-		
-		processPostAuthnReq(request, response, factory);
-	}
+
+
+        try {
+            processPostAuthnReq(request, response, XMLUtils.generateDocumentBuilder());
+        } catch (ParserConfigurationException e) {
+            throw new ServletException("could not process authn request",e);
+        }
+    }
 
 	@Override
 	public void doPut(HttpServletRequest request, HttpServletResponse response)

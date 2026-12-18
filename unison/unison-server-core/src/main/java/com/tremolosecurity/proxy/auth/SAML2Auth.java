@@ -47,6 +47,7 @@ import java.time.Instant;
 import com.novell.ldap.util.ByteArray;
 import com.tremolosecurity.proxy.auth.saml2.*;
 import com.tremolosecurity.util.LdapUtils;
+import com.tremolosecurity.util.XMLUtils;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -669,10 +670,9 @@ public class SAML2Auth implements AuthMechanism {
 		xml = removeComments(xml);
 
 		
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setNamespaceAware(true);
+
 		try {
-			DocumentBuilder builder = factory.newDocumentBuilder();
+			DocumentBuilder builder = XMLUtils.generateDocumentBuilder();
 
 			Element root = builder
 					.parse(new InputSource(new StringReader(xml)))
@@ -1256,12 +1256,11 @@ public class SAML2Auth implements AuthMechanism {
 			
 			
 			//processing a logout request
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			factory.setNamespaceAware(true);
+
 			
 			try {
-				return processLogoutResp(request,response,factory);
-			} catch (ServletException e) {
+				return processLogoutResp(request,response,XMLUtils.generateDocumentBuilder());
+			} catch (ServletException | ParserConfigurationException e) {
 				logger.error("Could not complete logout request",e);
 				return "";
 			}
@@ -1302,7 +1301,7 @@ public class SAML2Auth implements AuthMechanism {
 	}
 	
 	private String processLogoutResp(HttpServletRequest request,
-			HttpServletResponse response, DocumentBuilderFactory factory)
+			HttpServletResponse response, DocumentBuilder builder)
 			throws ServletException {
 		try {
 			
@@ -1338,9 +1337,9 @@ public class SAML2Auth implements AuthMechanism {
 			String relayState = request.getParameter("RelayState");
 			
 			if (isResponse) {
-				return procLogoutResp(request, response, factory, saml, relayState,url.toString());
+				return procLogoutResp(request, response, builder, saml, relayState,url.toString());
 			} else {
-				return procLogoutReq(request, response, factory, saml, relayState,url.toString());
+				return procLogoutReq(request, response, builder, saml, relayState,url.toString());
 			}
 			
 			
@@ -1354,7 +1353,7 @@ public class SAML2Auth implements AuthMechanism {
 	}
 	
 	private String procLogoutResp(HttpServletRequest request,
-			HttpServletResponse response, DocumentBuilderFactory factory,
+			HttpServletResponse response, DocumentBuilder builder,
 			String saml, String relayState, String url)
 			throws ParserConfigurationException, SAXException, IOException,
 			UnmarshallingException, Exception, UnsupportedEncodingException,
@@ -1365,7 +1364,7 @@ public class SAML2Auth implements AuthMechanism {
 		
 		
 		LogoutResponseUnmarshaller marshaller = new LogoutResponseUnmarshaller();
-		DocumentBuilder builder = factory.newDocumentBuilder();
+
 
 		Element root = builder
 				.parse(new InputSource(new StringReader(saml)))
@@ -1540,7 +1539,7 @@ public class SAML2Auth implements AuthMechanism {
 	}
 
 	private String procLogoutReq(HttpServletRequest request,
-			HttpServletResponse response, DocumentBuilderFactory factory,
+			HttpServletResponse response, DocumentBuilder builder,
 			String saml, String relayState, String url)
 			throws ParserConfigurationException, SAXException, IOException,
 			UnmarshallingException, Exception, UnsupportedEncodingException,
@@ -1551,7 +1550,7 @@ public class SAML2Auth implements AuthMechanism {
 		
 		
 		LogoutRequestUnmarshaller marshaller = new LogoutRequestUnmarshaller();
-		DocumentBuilder builder = factory.newDocumentBuilder();
+
 
 		Element root = builder
 				.parse(new InputSource(new StringReader(saml)))
