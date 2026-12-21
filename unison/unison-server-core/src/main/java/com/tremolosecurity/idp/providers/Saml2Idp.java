@@ -33,6 +33,8 @@ import java.security.Signature;
 import java.security.SignatureException;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.zip.Inflater;
 import java.util.zip.InflaterInputStream;
 
@@ -218,7 +220,7 @@ public class Saml2Idp implements IdentityProvider {
 			
 			String binding = "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST";
 			String url = trust.params.get("httpPostRespURL").getValues().get(0);
-			
+
 			if (trust.params.get("httpPostRespURL") == null) {
 				throw new ServletException("No post back url");
 			}
@@ -424,6 +426,8 @@ public class Saml2Idp implements IdentityProvider {
 		
 		String binding = authn.getProtocolBinding();
 		String url = authn.getAssertionConsumerServiceURL();
+
+
 		
 		if (logger.isDebugEnabled()) {
 			logger.debug("Issuer : '" + issuer + "'");
@@ -442,6 +446,13 @@ public class Saml2Idp implements IdentityProvider {
 			StringBuffer b = new StringBuffer();
 			b.append("Could not find a trust for issuer '").append(issuer).append("'");
 			throw new Exception(b.toString());
+		}
+
+		if (url == null) {
+			url = trust.params.get("httpPostRespURL").getValues().get(0);
+		} else if (! trust.httpPostUrls.contains(url.toLowerCase())) {
+			logger.warn(String.format("POST URL %s is not listed",url));
+			throw new ServletException(String.format("POST URL %s is not listed",url));
 		}
 		
 		if (request.getMethod().equalsIgnoreCase("POST")) {
@@ -704,6 +715,9 @@ public class Saml2Idp implements IdentityProvider {
 			
 			samlTrust.authChainMap = new HashMap<String,String>();
 			samlTrust.nameIDMap = new HashMap<String,String>();
+
+			samlTrust.httpPostUrls = new HashSet<String>();
+
 			
 			Attribute attr = trust.get("nameIdMap");
 			
@@ -722,6 +736,9 @@ public class Saml2Idp implements IdentityProvider {
 				
 				samlTrust.authChainMap.put(ctxType, authchain);
 			}
+
+			attr = trust.get("httpPostRespURL");
+			attr.getValues().forEach(url -> samlTrust.httpPostUrls.add(url.toLowerCase()));
 		}
 		
 		this.mapper = mapper;
@@ -971,6 +988,7 @@ class Saml2Trust {
 	HashMap<String,Attribute> params;
 	HashMap<String,String> nameIDMap;
 	HashMap<String,String> authChainMap;
+	Set<String> httpPostUrls;
 	String spEncCert;
 	boolean signAssertion;
 	boolean signResponse;
