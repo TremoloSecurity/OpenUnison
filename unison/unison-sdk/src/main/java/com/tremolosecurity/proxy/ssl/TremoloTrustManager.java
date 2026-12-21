@@ -18,12 +18,7 @@ limitations under the License.
 package com.tremolosecurity.proxy.ssl;
 
 import java.net.Socket;
-import java.security.KeyStore;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.Principal;
-import java.security.PrivateKey;
-import java.security.UnrecoverableKeyException;
+import java.security.*;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
@@ -112,6 +107,7 @@ public class TremoloTrustManager implements X509TrustManager {
 		}
 		
 		boolean trusted = false;
+		X509Certificate last = null;
 		for (X509Certificate cert : chain) {
 			try {
 				
@@ -120,9 +116,22 @@ public class TremoloTrustManager implements X509TrustManager {
 				
 				String alias = ks.getCertificateAlias(cert);
 				if (alias != null) {
+
+					if (last != null) {
+						X509Certificate ca = (X509Certificate) cert;
+                        try {
+                            last.verify(ca.getPublicKey());
+                        } catch (SignatureException |NoSuchProviderException | InvalidKeyException | RuntimeException | NoSuchAlgorithmException e) {
+                            throw new CertificateException("Could not verify certificate " + cert.getSubjectX500Principal(), e);
+
+                        }
+                    }
+
 					trusted = true;
 					break;
 				}
+
+				last = cert;
 			} catch (KeyStoreException e) {
 				logger.error("Error processing chain",e);
 				throw new CertificateException(e);
@@ -132,7 +141,7 @@ public class TremoloTrustManager implements X509TrustManager {
 		
 		if (! trusted) {
 			
-			X509Certificate last = chain[chain.length-1];
+			last = chain[chain.length-1];
 			
 			if (last.getIssuerX500Principal().equals(last.getSubjectX500Principal())) {
 				//self signed, no point in continuing
