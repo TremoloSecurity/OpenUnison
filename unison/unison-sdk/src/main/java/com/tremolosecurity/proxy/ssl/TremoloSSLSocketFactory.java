@@ -20,29 +20,36 @@ package com.tremolosecurity.proxy.ssl;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
+import javax.net.ssl.TrustManagerFactory;
 
 import com.tremolosecurity.config.util.ConfigManager;
 import com.tremolosecurity.server.GlobalEntries;
 
 import net.sourceforge.myvd.inserts.ldap.LDAPSocketFactory;
+import org.apache.log4j.Logger;
 
 public class TremoloSSLSocketFactory implements LDAPSocketFactory {
 
-	
-	SSLSocketFactory factory;
+	static Logger logger = Logger.getLogger(TremoloSSLSocketFactory.class.getName());
 	
 	public TremoloSSLSocketFactory() throws Exception {
-		//mgr = TremoloContext.getContext().getRegistry("proxy").getCfgManager();
-		ConfigManager cfgMgr = GlobalEntries.getGlobalEntries().getConfigManager();
-		SSLContext sc = SSLContext.getInstance("TLS");
-		//sc.init(null,new TrustManager[] { new TremoloTrustManager(mgr)}, null);
-		sc.init(null,new TrustManager[] { new TremoloTrustManager(cfgMgr)}, null);
-		factory = sc.getSocketFactory();
+
 	}
 	
 	@Override
 	public SSLSocketFactory getSSLSocketFactory() {
-		 return factory;
+		try {
+			ConfigManager cfgMgr = GlobalEntries.getGlobalEntries().getConfigManager();
+			TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+			trustManagerFactory.init(cfgMgr.getKeyStore());
+
+			SSLContext sc = SSLContext.getInstance("TLS");
+			sc.init(null, trustManagerFactory.getTrustManagers(), null);
+			return sc.getSocketFactory();
+		} catch (Throwable e) {
+			logger.error("Could not create SSLSocketFactory", e);
+			return null;
+		}
 	}
 
 }

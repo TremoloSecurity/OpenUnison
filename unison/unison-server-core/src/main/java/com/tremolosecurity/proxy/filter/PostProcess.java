@@ -83,7 +83,7 @@ import com.tremolosecurity.proxy.SessionManagerImpl;
 import com.tremolosecurity.proxy.TremoloHttpSession;
 import com.tremolosecurity.proxy.auth.AzSys;
 import com.tremolosecurity.proxy.logout.LogoutUtil;
-import com.tremolosecurity.proxy.ssl.TremoloTrustManager;
+
 import com.tremolosecurity.proxy.util.ProxyConstants;
 import com.tremolosecurity.saml.Attribute;
 import com.tremolosecurity.server.GlobalEntries;

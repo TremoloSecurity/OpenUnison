@@ -80,7 +80,7 @@ import com.tremolosecurity.proxy.filter.PostProcess;
 import com.tremolosecurity.proxy.http.UriMethod;
 import com.tremolosecurity.proxy.myvd.MyVDConnection;
 import com.tremolosecurity.proxy.ssl.TremoloSSLSocketFactory;
-import com.tremolosecurity.proxy.ssl.TremoloTrustManager;
+
 import com.tremolosecurity.proxy.util.ProxyTools;
 import com.tremolosecurity.saml.Attribute;
 import com.tremolosecurity.server.GlobalEntries;
