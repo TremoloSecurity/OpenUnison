@@ -23,10 +23,12 @@ import java.net.URISyntaxException;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.security.SecureRandom;
+import java.security.spec.AlgorithmParameterSpec;
 import java.util.List;
 
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.IvParameterSpec;
 
 import org.apache.logging.log4j.LogManager;
@@ -57,25 +59,38 @@ public class LastMile {
 	String altURI;
 	
 	SecureRandom sr;
-	
+	boolean legacy;
+
 	public LastMile() {
 		this.sr = new SecureRandom();
 		this.altURI = "";
+		this.legacy = false;
+	}
+
+	public LastMile(boolean legacy) {
+		this();
+		this.legacy = legacy;
 	}
 	
 	public LastMile(String uri,DateTime notBefore,DateTime notAfter,int loginLevel,String authChain) throws URISyntaxException {
+		this(uri,notBefore,notAfter,loginLevel,authChain,false);
+	}
+
+	public LastMile(String uri,DateTime notBefore,DateTime notAfter,int loginLevel,String authChain,boolean legacy) throws URISyntaxException {
 		this();
-		
+
 		this.request = new Request();
 		this.token = new Token();
-		
+
 		this.request.setId(Long.toString(sr.nextLong()));
 		this.request.setUri(URLDecoder.decode(uri));
 		this.request.setLoginLevel(loginLevel);
 		this.request.setAuthChain(authChain);
-		
+
 		this.request.setNotBefore(notBefore.withZone(DateTimeZone.UTC).toString());
 		this.request.setNotAfter(notAfter.withZone(DateTimeZone.UTC).toString());
+
+		this.legacy = legacy;
 	}
 	
 	public List<Attribute> getAttributes() {
@@ -145,7 +160,14 @@ public class LastMile {
 		
 		byte[] bjson = json.getBytes("UTF-8");
 		
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+		Cipher cipher = null;
+
+		if (legacy) {
+			cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+		} else {
+			cipher = Cipher.getInstance("AES/GCM/NoPadding");
+		}
+
 		cipher.init(Cipher.ENCRYPT_MODE, encKey);
 		
 		byte[] encJson = cipher.doFinal(bjson);
@@ -182,10 +204,20 @@ public class LastMile {
 		
 		
 		byte[] iv = org.bouncycastle.util.encoders.Base64.decode(this.token.getIv());
-		
-		
-	    IvParameterSpec spec =  new IvParameterSpec(iv);
-	    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+
+
+		AlgorithmParameterSpec spec = null;
+		Cipher cipher = null;
+
+		if (legacy) {
+			cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+			spec = new IvParameterSpec(iv);
+		} else {
+			cipher = Cipher.getInstance("AES/GCM/NoPadding");
+			spec = new GCMParameterSpec(128,iv);
+		}
+
+
 		cipher.init(Cipher.DECRYPT_MODE, decrKey,spec);
 	    
 		byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
@@ -205,4 +237,7 @@ public class LastMile {
 			this.altURI = (this.request.getUri().substring(0,index));
 		}
 	}
+
+
+
 }

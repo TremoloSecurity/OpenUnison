@@ -64,7 +64,13 @@ public class OAuth2BearerLastMile extends OAuth2Bearer {
 		if (attr != null) {
 			lookupByAttribute = attr.getValues().get(0).equalsIgnoreCase("true");
 		}
-		
+
+		attr = authParams.get("legacy");
+		boolean legacy = false;
+		if (attr != null) {
+			legacy = attr.getValues().get(0).equalsIgnoreCase("true");
+		}
+
 		String lookupAttrName = "";
 		if (lookupByAttribute) {
 			lookupAttrName = authParams.get("lookupAttributeName").getValues().get(0);
@@ -82,7 +88,7 @@ public class OAuth2BearerLastMile extends OAuth2Bearer {
 		
 		SecretKey key = cfg.getSecretKey(encKeyAlias);
 		
-		com.tremolosecurity.lastmile.LastMile lmresp = new com.tremolosecurity.lastmile.LastMile();
+		com.tremolosecurity.lastmile.LastMile lmresp = new com.tremolosecurity.lastmile.LastMile(legacy);
 		try {
 			lmresp.loadLastMielToken(lmToken, key);
 		
@@ -112,7 +118,14 @@ public class OAuth2BearerLastMile extends OAuth2Bearer {
 				return;
 			}
 		} catch (Exception e) {
-			throw new ServletException("Invalid token");
+			logger.warn("Could not process token",e);
+			as.setExecuted(true);
+			as.setSuccess(false);
+
+			cfg.getAuthManager().nextAuth(request, response,request.getSession(),false);
+
+			sendFail(response, realmName,scope,"invalid_token","the token is invalid",true,null);
+			return;
 		}
 		
 		String dn = lmresp.getAttributes().get(0).getValues().get(0);

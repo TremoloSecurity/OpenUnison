@@ -55,6 +55,7 @@ public class LastMile implements HttpFilter {
 	HashMap<String,String> headers;
 
 	private String headerPrefix;
+	boolean legacy;
 	
 	@Override
 	public void doFilter(HttpFilterRequest request,
@@ -68,7 +69,7 @@ public class LastMile implements HttpFilter {
 		
 		AuthInfo userData = ((AuthController) request.getSession().getAttribute(ProxyConstants.AUTH_CTL)).getAuthInfo();
 		
-		com.tremolosecurity.lastmile.LastMile lastmile = new com.tremolosecurity.lastmile.LastMile(request.getRequestURI(),notBefore,notAfter,userData.getAuthLevel(),userData.getAuthChain()); 
+		com.tremolosecurity.lastmile.LastMile lastmile = new com.tremolosecurity.lastmile.LastMile(request.getRequestURI(),notBefore,notAfter,userData.getAuthLevel(),userData.getAuthChain(),legacy);
 		
 		
 		
@@ -140,7 +141,11 @@ public class LastMile implements HttpFilter {
 		
 		String encKeyAlias = config.getAttribute("encKeyAlias").getValues().get(0);
 		
-		
+		if (config.getAttribute("legacy") != null) {
+			this.legacy = config.getAttribute("legacy").getValues().get(0).equalsIgnoreCase("true");
+		} else {
+			legacy = false;
+		}
 		
 		this.encKey = cfgMgr.getSecretKey(encKeyAlias);
 		
