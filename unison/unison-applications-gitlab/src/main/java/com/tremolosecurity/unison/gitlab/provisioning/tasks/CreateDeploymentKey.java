@@ -107,13 +107,11 @@ public class CreateDeploymentKey implements CustomTask {
 	
 			
 			
-			try {
-	            String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes("UTF-8"));
-	            request.put(privateKeyRequestName, base64PrivKey);
-	            request.put(this.privateKeyRequestNamePT,pem);
-	        } catch (UnsupportedEncodingException e) {
-	            throw new ProvisioningException("Could get key",e);
-	        }
+
+			String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			request.put(privateKeyRequestName, base64PrivKey);
+			request.put(this.privateKeyRequestNamePT,pem);
+
 		} catch (GitLabApiException | NoSuchAlgorithmException | IOException e) {
 			throw new ProvisioningException("Error creating key for " + localNamespace + "/" + localProjectName,e);
 		}

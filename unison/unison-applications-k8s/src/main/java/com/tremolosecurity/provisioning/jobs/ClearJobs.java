@@ -60,7 +60,7 @@ public class ClearJobs extends UnisonJob {
 		try {
 			con = os.createClient();
 			String token = os.getAuthToken();
-			String finalUri = uri + "?labelSelector=" + URLEncoder.encode(labels,"UTF-8");
+			String finalUri = uri + "?labelSelector=" + URLEncoder.encode(labels,java.nio.charset.StandardCharsets.UTF_8);
 			String jsonResponse = os.callWS(token, con, finalUri);
 			
 			logger.info(jsonResponse);

@@ -177,7 +177,7 @@ public class GitUtils {
 				
 				
 				FileOutputStream out = new FileOutputStream(targetFile);
-				out.write(newYaml.getBytes("UTF-8"));
+				out.write(newYaml.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				out.flush();
 				out.close();
 				
@@ -186,7 +186,7 @@ public class GitUtils {
 				logger.info("Creating '" + targetFile.getAbsolutePath() + "'");
 				Files.createParentDirs(targetFile);
 				FileOutputStream out = new FileOutputStream(targetFile);
-				out.write(file.getData().getBytes("UTF-8"));
+				out.write(file.getData().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				out.flush();
 				out.close();
 			}

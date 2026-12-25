@@ -160,7 +160,7 @@ public class UriRequestProcess extends PostProcess {
 				proxyToURL.append('&');
 			}
 			
-			proxyToURL.append(p.getName()).append('=').append(URLEncoder.encode(p.getValue(),"UTF-8"));
+			proxyToURL.append(p.getName()).append('=').append(URLEncoder.encode(p.getValue(),java.nio.charset.StandardCharsets.UTF_8));
 		}
 		
 		

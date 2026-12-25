@@ -39,7 +39,7 @@ public class WPLoginFilter implements HttpFilter {
 		
 		if (! request.getParameterNames().hasNext()  && request.getQueryStringParams().size() == 0) {
 			StringBuffer b = new StringBuffer();
-			b.append(request.getRequestURL()).append("?redirect_to=").append(URLEncoder.encode(this.redirectTo, "UTF-8"));
+			b.append(request.getRequestURL()).append("?redirect_to=").append(URLEncoder.encode(this.redirectTo, java.nio.charset.StandardCharsets.UTF_8));
 			response.sendRedirect(b.toString());
 			chain.setNoProxy(true);
 			return;

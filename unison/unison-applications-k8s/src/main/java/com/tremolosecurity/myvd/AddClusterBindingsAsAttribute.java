@@ -266,9 +266,9 @@ public class AddClusterBindingsAsAttribute implements Insert {
 			
 			if (this.json) {
 				if (jsonRes.size() > 0) {
-					attrToAdd.addValue(jsonRes.toString().getBytes("UTF-8"));
+					attrToAdd.addValue(jsonRes.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				} else {
-					attrToAdd.addValue("[]".getBytes("UTF-8"));
+					attrToAdd.addValue("[]".getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				}
 			}
 			

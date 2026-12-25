@@ -166,7 +166,7 @@ public class WebAuthnRegistration implements HttpFilter {
 		        
 		        
 		        
-//		        byte[] yourBytes = JsonTools.writeObjectToJson(serverPropertyHolder).getBytes("UTF-8");
+//		        byte[] yourBytes = JsonTools.writeObjectToJson(serverPropertyHolder).getBytes(java.nio.charset.StandardCharsets.UTF_8);
 //
 //
 //

@@ -139,7 +139,7 @@ public class UserOnlyAuthMech implements AuthMechanism {
 				List<NameValuePair> formparams = new ArrayList<NameValuePair>();
 				formparams.add(new BasicNameValuePair("secret", recaptchaSecret.getValues().get(0)));
 				formparams.add(new BasicNameValuePair("response", challengeResponse));
-				UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, "UTF-8");
+				UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, java.nio.charset.StandardCharsets.UTF_8);
 
 
 				httppost.setEntity(entity);

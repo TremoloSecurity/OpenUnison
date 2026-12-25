@@ -31,33 +31,27 @@ public class JsonTools {
 		
 		
 		ByteArrayInputStream bais = null;
-		try {
-			bais = new ByteArrayInputStream(json.getBytes("UTF-8"));
-		} catch (UnsupportedEncodingException e) {
-			// do nothing
-		}
+
+		bais = new ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
 		JsonReader jr = new JsonReader(bais,ReadOptionsBuilder.getDefaultReadOptions());
 		return jr.readObject(Object.class);
 	}
 	
 	public static String readStringFromJson(String json)  {
 		ByteArrayInputStream bais = null;
-		try {
-			bais = new ByteArrayInputStream(json.getBytes("UTF-8"));
-		} catch (UnsupportedEncodingException e) {
-			// do nothing
-		}
+
+		bais = new ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
 		JsonReader jr = new JsonReader(bais,ReadOptionsBuilder.getDefaultReadOptions());
 		return jr.readObject(String.class);
 	}
 	
 	public static Map jsonToMap(String json) {
 		ByteArrayInputStream bais = null;
-		try {
-			bais = new ByteArrayInputStream(json.getBytes("UTF-8"));
-		} catch (UnsupportedEncodingException e) {
-			// do nothing
-		}
+
+		bais = new ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
 		JsonReader jr = new JsonReader(bais,ReadOptionsBuilder.getDefaultReadOptions());
 		return jr.readObject(Map.class);
 	}

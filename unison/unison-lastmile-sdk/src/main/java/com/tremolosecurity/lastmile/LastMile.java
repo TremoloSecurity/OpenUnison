@@ -158,7 +158,7 @@ public class LastMile {
 		
 		
 		
-		byte[] bjson = json.getBytes("UTF-8");
+		byte[] bjson = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 		
 		Cipher cipher = null;
 
@@ -183,7 +183,7 @@ public class LastMile {
 		
 		
 		
-		byte[] btoken = header.getBytes("UTF-8");
+		byte[] btoken = header.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 		String encHeader = new String(org.bouncycastle.util.encoders.Base64.encode(btoken));
 		return encHeader;
 	}

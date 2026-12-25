@@ -134,18 +134,16 @@ public class WaitForStatus implements CustomTask {
 				json =  JsonTools.writeObjectToJson(this.task.getWorkflow());
 			}
 			
-			try {
-				state.setBase64Workflow(java.util.Base64.getEncoder().encodeToString(json.getBytes("UTF-8")));
-			} catch (UnsupportedEncodingException e) {
-				throw new ProvisioningException("Could not encode workflow",e);
-			}
+
+			state.setBase64Workflow(java.util.Base64.getEncoder().encodeToString(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+
 			
 			json =  JsonTools.writeObjectToJson(state);
 			String encodedToken = "";
 			try {
 				Token token = AesTools.encryptToToken(json.getBytes(StandardCharsets.UTF_8),task.getConfigManager().getCfg().getProvisioning().getApprovalDB().getEncryptionKey());
 				Gson gson = new Gson();
-				encodedToken = java.util.Base64.getEncoder().encodeToString(gson.toJson(token).getBytes("UTF-8"));
+				encodedToken = java.util.Base64.getEncoder().encodeToString(gson.toJson(token).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			} catch (Throwable t) {
 				throw new ProvisioningException("Could not encrypt state",t);
 			}

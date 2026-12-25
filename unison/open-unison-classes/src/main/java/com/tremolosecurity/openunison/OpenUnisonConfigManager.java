@@ -109,9 +109,9 @@ public class OpenUnisonConfigManager extends UnisonConfigManagerImpl {
 		Properties service = new Properties();
 		
 		if (configPath.startsWith("WEB-INF")) {
-			service.load( new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(filterCfg.getServletContext().getRealPath(("/" + configPath))).getBytes("UTF-8")));
+			service.load( new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(filterCfg.getServletContext().getRealPath(("/" + configPath))).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 		} else {
-			service.load(new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(configPath).getBytes("UTF-8")));
+			service.load(new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(configPath).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 		}
 		
 		this.forceToSSL = Boolean.parseBoolean(this.loadConfigParam(OpenUnisonConstants.UNISON_CONFIG_FORCE_TO_SSL, "false", service));
@@ -202,9 +202,9 @@ public class OpenUnisonConfigManager extends UnisonConfigManagerImpl {
 			Unmarshaller unmarshaller) throws Exception {
 		InputStream in;
 		if (configXML.startsWith("WEB-INF")) {
-			in = new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(ctx.getRealPath("/" + configXML)).getBytes("UTF-8"));
+			in = new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(ctx.getRealPath("/" + configXML)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		} else {
-			in = new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(configXML).getBytes("UTF-8"));
+			in = new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(configXML).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		}
 		
 		
@@ -234,7 +234,7 @@ public class OpenUnisonConfigManager extends UnisonConfigManagerImpl {
 		
 	    String xmlString = writer.getBuffer().toString();
 	    
-	    ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes("UTF-8"));
+	    ByteArrayInputStream bais = new ByteArrayInputStream(xmlString.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		
 		
 		
@@ -366,9 +366,9 @@ public class OpenUnisonConfigManager extends UnisonConfigManagerImpl {
 			
 			InputStream in;
 			if (myvdConfigPath.startsWith("WEB-INF")) {
-				in = new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(ctx.getRealPath("/" + myvdConfigPath)).getBytes("UTF-8"));
+				in = new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(ctx.getRealPath("/" + myvdConfigPath)).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			} else {
-				in = new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(myvdConfigPath).getBytes("UTF-8"));
+				in = new ByteArrayInputStream(OpenUnisonConfigLoader.generateOpenUnisonConfig(myvdConfigPath).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			}
 			
 			props.load(in);

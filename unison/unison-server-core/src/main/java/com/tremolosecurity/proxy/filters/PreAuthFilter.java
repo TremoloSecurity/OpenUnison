@@ -147,14 +147,14 @@ public class PreAuthFilter implements HttpFilter {
 					}
 					
 					List<NameValuePair> formparams = new ArrayList<NameValuePair>();
-					String base64 = Base64.encodeBase64String(respXML.getBytes("UTF-8"));
+					String base64 = Base64.encodeBase64String(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 					
 					formparams.add(new BasicNameValuePair("SAMLResponse",base64));
 					if (this.relayState != null && ! this.relayState.isEmpty()) {
 						formparams.add(new BasicNameValuePair("RelayState",this.relayState));
 					}
 					
-					UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, "UTF-8");
+					UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, java.nio.charset.StandardCharsets.UTF_8);
 					HttpPost post = new HttpPost(this.assertionConsumerURL);
 					post.setEntity(entity);
 					method = post;

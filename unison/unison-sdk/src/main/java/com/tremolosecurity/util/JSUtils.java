@@ -39,11 +39,7 @@ public class JSUtils {
 
 	static Logger logger = Logger.getLogger(JSUtils.class);
 	public static byte[] string2bytes(String s) {
-		try {
-			return s.getBytes("UTF-8");
-		} catch (UnsupportedEncodingException e) {
-			return null;
-		}
+		return s.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 	}
 	
 	public static String bytes2string(byte[] bytes) {
@@ -57,7 +53,7 @@ public class JSUtils {
 	public static HttpRequest.BodyPublisher formEncode(String template,String ... values) throws UnsupportedEncodingException {
 		String[] transformed = new String[values.length];
 		for (int i = 0; i < values.length; i++) {
-			transformed[i] = URLEncoder.encode(values[i],"UTF-8");
+			transformed[i] = URLEncoder.encode(values[i],java.nio.charset.StandardCharsets.UTF_8);
 		}
 
 		String formPost = String.format(template,transformed);

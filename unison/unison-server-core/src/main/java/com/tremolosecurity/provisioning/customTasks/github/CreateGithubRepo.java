@@ -312,12 +312,10 @@ public class CreateGithubRepo implements CustomTask {
 	
 				
 				
-				try {
-		            String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes("UTF-8"));
-		            request.put("base64SshPrivateKey", base64PrivKey);
-		        } catch (UnsupportedEncodingException e) {
-		            throw new ProvisioningException("Could get key",e);
-		        }
+
+				String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				request.put("base64SshPrivateKey", base64PrivKey);
+
 				
 				String keyName = String.format("%s-key-created", lName);
 				
@@ -368,7 +366,7 @@ public class CreateGithubRepo implements CustomTask {
 
 	private void createInitialDeploymentKey(User user, Map<String, Object> request, String lTargetName, String lName, String lWebHookUrl, GHRepository repo, int approvalID, Workflow workflow, GitHubProvider github) throws IOException, ProvisioningException {
 		String webhookToken = new GenPasswd(50).getPassword();
-		String b64WebhookToken = java.util.Base64.getEncoder().encodeToString(webhookToken.getBytes("UTF-8"));
+		String b64WebhookToken = java.util.Base64.getEncoder().encodeToString(webhookToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		String webhookSecretRequestName = "github.webhook.secret." + lTargetName + "." + lName;
 		request.put(webhookSecretRequestName,webhookToken);
 		request.put("b64" + webhookSecretRequestName,b64WebhookToken);

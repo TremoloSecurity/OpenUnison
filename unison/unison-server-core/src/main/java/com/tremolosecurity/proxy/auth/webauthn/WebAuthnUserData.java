@@ -86,11 +86,9 @@ public class WebAuthnUserData implements Serializable {
 		
 		root.put("authenticators",serAuths);
 		
-		try {
-			return root.toString().getBytes("UTF-8");
-		} catch (UnsupportedEncodingException e) {
-			return null;
-		}
+
+		return root.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+
 	}
 	
 	public static WebAuthnUserData deserialize(JSONObject root) {

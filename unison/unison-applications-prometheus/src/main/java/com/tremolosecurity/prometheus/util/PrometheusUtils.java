@@ -33,7 +33,7 @@ public class PrometheusUtils {
         GZIPOutputStream compressor  = new GZIPOutputStream(baos);
         
         try {
-            compressor.write(unzipped.getBytes("UTF-8"));
+            compressor.write(unzipped.getBytes(java.nio.charset.StandardCharsets.UTF_8));
             compressor.flush();
             compressor.close();
 		} catch (IOException e) {

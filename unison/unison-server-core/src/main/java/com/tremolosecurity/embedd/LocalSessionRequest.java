@@ -56,12 +56,10 @@ public class LocalSessionRequest extends HttpServletRequestWrapper {
 				if (index > 0) {
 					String name = qp.substring(0,qp.indexOf('='));
 					String val;
-					try {
-						val = URLDecoder.decode(qp.substring(qp.indexOf('=') + 1),"UTf-8");
-						this.queryString.add(new NVP(name,val));
-					} catch (UnsupportedEncodingException e) {
-						
-					}
+
+					val = URLDecoder.decode(qp.substring(qp.indexOf('=') + 1),java.nio.charset.StandardCharsets.UTF_8);
+					this.queryString.add(new NVP(name,val));
+
 					
 				}
 			}

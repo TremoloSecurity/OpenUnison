@@ -469,8 +469,8 @@ public class ConfigSys  {
 					
 					try {
 						out.println(lineBuff.toString());
-						//out.write(line.getBytes("UTF-8"));
-						//out.write("\n".getBytes("UTF-8"));
+						//out.write(line.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+						//out.write("\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
 					} catch (Exception e) {
 						//do nothing
 					}
@@ -593,8 +593,8 @@ public class ConfigSys  {
 						
 						try {
 							out.println(line);
-							//out.write(line.getBytes("UTF-8"));
-							//out.write("\n".getBytes("UTF-8"));
+							//out.write(line.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+							//out.write("\n".getBytes(java.nio.charset.StandardCharsets.UTF_8));
 						} catch (Exception e) {
 							//do nothing
 						}

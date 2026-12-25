@@ -72,11 +72,11 @@ public class MailChimp implements UserStoreProvider {
 		HttpCon con = null;
 		try {
 			con = this.createClient();
-			sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, "UTF-8")).append("/segments");
+			sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, java.nio.charset.StandardCharsets.UTF_8)).append("/segments");
 			
 			HttpGet get = new HttpGet(sb.toString());
 			
-			get.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes("UTF-8"))));
+			get.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes(java.nio.charset.StandardCharsets.UTF_8))));
 			CloseableHttpResponse resp = con.getHttp().execute(get);
 			
 			JSONArray segments = (JSONArray) ((JSONObject)new JSONParser().parse(EntityUtils.toString(resp.getEntity()))).get("segments");
@@ -135,11 +135,9 @@ public class MailChimp implements UserStoreProvider {
 		
 		
 		StringBuffer sb = new StringBuffer();
-		try {
-			sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, "UTF-8")).append("/members");
-		} catch (UnsupportedEncodingException e1) {
-			
-		}
+
+		sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, java.nio.charset.StandardCharsets.UTF_8)).append("/members");
+
 		String url = sb.toString();
 		
 		HttpCon con = null;
@@ -147,7 +145,7 @@ public class MailChimp implements UserStoreProvider {
 			con = this.createClient();
 			HttpPost post = new HttpPost(sb.toString());
 			
-			post.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes("UTF-8"))));
+			post.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes(java.nio.charset.StandardCharsets.UTF_8))));
 			StringEntity str = new StringEntity(json,ContentType.APPLICATION_JSON);
 			post.setEntity(str);
 			CloseableHttpResponse resp = con.getHttp().execute(post);
@@ -240,11 +238,9 @@ public class MailChimp implements UserStoreProvider {
 			
 			
 			StringBuffer sb = new StringBuffer();
-			try {
-				sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, "UTF-8")).append("/members/").append(URLEncoder.encode(id,"UTF-8"));
-			} catch (UnsupportedEncodingException e1) {
-				
-			}
+
+			sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, java.nio.charset.StandardCharsets.UTF_8)).append("/members/").append(URLEncoder.encode(id,java.nio.charset.StandardCharsets.UTF_8));
+
 			String url = sb.toString();
 			
 			HttpCon con = null;
@@ -252,7 +248,7 @@ public class MailChimp implements UserStoreProvider {
 				con = this.createClient();
 				HttpPatch post = new HttpPatch(sb.toString());
 				
-				post.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes("UTF-8"))));
+				post.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes(java.nio.charset.StandardCharsets.UTF_8))));
 				StringEntity str = new StringEntity(json,ContentType.APPLICATION_JSON);
 				post.setEntity(str);
 				resp = con.getHttp().execute(post);
@@ -315,11 +311,9 @@ public class MailChimp implements UserStoreProvider {
 		
 		String listID = (String) request.get("listID");
 		StringBuffer sb = new StringBuffer();
-		try {
-			sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, "UTF-8")).append("/members/").append(URLEncoder.encode(id,"UTF-8"));
-		} catch (UnsupportedEncodingException e1) {
-			
-		}
+
+		sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, java.nio.charset.StandardCharsets.UTF_8)).append("/members/").append(URLEncoder.encode(id,java.nio.charset.StandardCharsets.UTF_8));
+
 		String url = sb.toString();
 		
 		
@@ -328,7 +322,7 @@ public class MailChimp implements UserStoreProvider {
 			con = this.createClient();
 			HttpDelete post = new HttpDelete(sb.toString());
 			
-			post.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes("UTF-8"))));
+			post.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes(java.nio.charset.StandardCharsets.UTF_8))));
 			
 			resp = con.getHttp().execute(post);
 			
@@ -414,11 +408,9 @@ public class MailChimp implements UserStoreProvider {
 	private String getUserJSON(String userID, Map<String, Object> request, CloseableHttpResponse resp) {
 		String listID = (String) request.get("listID");
 		StringBuffer sb = new StringBuffer();
-		try {
-			sb.append("https://").append(this.host).append("/3.0/search-members?query=").append(URLEncoder.encode(userID, "UTF-8")).append("&list_id=").append(URLEncoder.encode(listID,"UTF-8"));
-		} catch (UnsupportedEncodingException e1) {
-			
-		}
+
+		sb.append("https://").append(this.host).append("/3.0/search-members?query=").append(URLEncoder.encode(userID, java.nio.charset.StandardCharsets.UTF_8)).append("&list_id=").append(URLEncoder.encode(listID,java.nio.charset.StandardCharsets.UTF_8));
+
 		String url = sb.toString();
 		
 		HttpCon con = null;
@@ -427,7 +419,7 @@ public class MailChimp implements UserStoreProvider {
 			con = this.createClient();
 			HttpGet get = new HttpGet(sb.toString());
 			
-			get.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes("UTF-8"))));
+			get.addHeader("Authorization","Basic " + new String(java.util.Base64.getEncoder().encode(("x:" + apiKey).getBytes(java.nio.charset.StandardCharsets.UTF_8))));
 			resp = con.getHttp().execute(get);
 			
 			if (resp.getStatusLine().getStatusCode() == 200) {

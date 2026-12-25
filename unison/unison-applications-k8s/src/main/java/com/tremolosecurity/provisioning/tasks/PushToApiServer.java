@@ -92,7 +92,7 @@ public class PushToApiServer implements CustomTask {
 			for (GitFile f : files) {
 				
 				Yaml yaml = new Yaml();
-    			Map<String,Object> map= (Map<String, Object>) yaml.load(new ByteArrayInputStream(f.getData().getBytes("UTF-8")));
+    			Map<String,Object> map= (Map<String, Object>) yaml.load(new ByteArrayInputStream(f.getData().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     			JSONObject jsonObject=new JSONObject(map);
     			String localTemplateJSON = jsonObject.toJSONString();
     			

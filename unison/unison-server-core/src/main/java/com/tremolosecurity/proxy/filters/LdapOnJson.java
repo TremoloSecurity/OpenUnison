@@ -60,7 +60,7 @@ public class LdapOnJson implements HttpFilter {
             if (request.getServletRequest().getMethod().equalsIgnoreCase("get")) {
                 ldapSearh(request, response, parts);
             } else if (request.getServletRequest().getMethod().equalsIgnoreCase("post")) {
-                String dn = URLDecoder.decode(parts[parts.length - 1], "UTF-8");
+                String dn = URLDecoder.decode(parts[parts.length - 1], java.nio.charset.StandardCharsets.UTF_8);
                 LdapJsonBindRequest bindReq = gson.fromJson(new String( (byte[]) request.getAttribute(ProxySys.MSG_BODY)),LdapJsonBindRequest.class);
                 GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().bind(dn,bindReq.getPassword());
                 //no errors so we're good
@@ -97,9 +97,9 @@ public class LdapOnJson implements HttpFilter {
     private void ldapSearh(HttpFilterRequest request, HttpFilterResponse response, String[] parts) throws Exception {
         Attribute attributes = request.getParameter("attributes");
         String filter = request.getParameter("filter").getValues().get(0);
-        String scope = URLDecoder.decode(parts[parts.length - 1], "UTF-8");
+        String scope = URLDecoder.decode(parts[parts.length - 1], java.nio.charset.StandardCharsets.UTF_8);
         ;
-        String dn = URLDecoder.decode(parts[parts.length - 2], "UTF-8");
+        String dn = URLDecoder.decode(parts[parts.length - 2], java.nio.charset.StandardCharsets.UTF_8);
         ;
         int searchScope = 0;
 

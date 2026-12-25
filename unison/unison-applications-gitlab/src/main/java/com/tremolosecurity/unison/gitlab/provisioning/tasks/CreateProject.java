@@ -175,12 +175,10 @@ public class CreateProject implements CustomTask {
 
 			
 			
-			try {
-	            String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes("UTF-8"));
-	            request.put("base64SshPrivateKey", base64PrivKey);
-	        } catch (UnsupportedEncodingException e) {
-	            throw new ProvisioningException("Could get key",e);
-	        }
+
+			String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			request.put("base64SshPrivateKey", base64PrivKey);
+
 			
 			
 			
@@ -206,7 +204,7 @@ public class CreateProject implements CustomTask {
 			
 			if (createWebHook) {
 				String webhookToken = new GenPasswd(50).getPassword();
-				String b64WebhookToken = java.util.Base64.getEncoder().encodeToString(webhookToken.getBytes("UTF-8"));
+				String b64WebhookToken = java.util.Base64.getEncoder().encodeToString(webhookToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				
 				request.put(webhookSecretRequestName,webhookToken);
 				request.put("b64" + webhookSecretRequestName,b64WebhookToken);

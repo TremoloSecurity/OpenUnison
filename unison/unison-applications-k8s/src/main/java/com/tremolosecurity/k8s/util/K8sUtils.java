@@ -75,7 +75,7 @@ public class K8sUtils {
 			
 			for (Object key : ((JSONObject)root.get("data")).keySet()) {
 				String b64val = (String) ((JSONObject) root.get("data")).get(key);
-				map.put((String) key, new String(java.util.Base64.getDecoder().decode(b64val.getBytes("UTF-8"))) );
+				map.put((String) key, new String(java.util.Base64.getDecoder().decode(b64val.getBytes(java.nio.charset.StandardCharsets.UTF_8))) );
 			}
 			
 		} finally {

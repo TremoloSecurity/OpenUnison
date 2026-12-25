@@ -363,7 +363,7 @@ public class AuthManagerImpl implements AuthManager {
 			}
 
 			Cookie appCookieName = new Cookie("autoIdmAppName",
-					URLEncoder.encode(holder.getApp().getName(), "UTF-8"));
+					URLEncoder.encode(holder.getApp().getName(), java.nio.charset.StandardCharsets.UTF_8));
 			if (domain != null) {
 				appCookieName.setDomain(domain);
 			}
@@ -420,7 +420,7 @@ public class AuthManagerImpl implements AuthManager {
 				ProxyData pd = new ProxyData();
 
 				pd.setHolder(holder);
-				pd.setIns(new ByteArrayInputStream(respHTML.getBytes("UTF-8")));
+				pd.setIns(new ByteArrayInputStream(respHTML.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 				pd.setPostProc(null);
 				pd.setRequest(null);
 				pd.setResponse(null);
@@ -857,12 +857,10 @@ public class AuthManagerImpl implements AuthManager {
 				redirURL.append('&');
 			}
 			
-			try {
-				redirURL.append(p.getName()).append('=')
-				.append(URLEncoder.encode(p.getValue(),"UTF-8"));
-			} catch (UnsupportedEncodingException e) {
-				
-			}
+
+			redirURL.append(p.getName()).append('=')
+			.append(URLEncoder.encode(p.getValue(),java.nio.charset.StandardCharsets.UTF_8));
+
 		}
 		
 		

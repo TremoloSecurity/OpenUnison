@@ -264,7 +264,7 @@ public class TremoloTarget implements UserStoreProvider {
 		List<NameValuePair> formparams = new ArrayList<NameValuePair>();
 		formparams.add(new BasicNameValuePair("wfcall", jsonOut));
 		
-		UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, "UTF-8");
+		UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, java.nio.charset.StandardCharsets.UTF_8);
 		
 		
 		

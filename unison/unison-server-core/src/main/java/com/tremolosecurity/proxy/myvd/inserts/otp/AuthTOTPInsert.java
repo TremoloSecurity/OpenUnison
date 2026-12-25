@@ -189,7 +189,7 @@ public class AuthTOTPInsert implements Insert {
 				throw new LDAPException("Invalid credentials",LDAPException.INVALID_CREDENTIALS,"Invalid Credentials");
 			}
 			logger.debug("verify succeeded");
-			pwd.setValue(spwd.substring(0,spwd.indexOf(':')).getBytes("UTF-8"));
+			pwd.setValue(spwd.substring(0,spwd.indexOf(':')).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			chain.nextBind(dn, pwd, constraints);
 			
 		} catch (Exception e) {

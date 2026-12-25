@@ -194,7 +194,7 @@ public class WebAuthn implements AuthMechanism {
 						WebAuthnRegistration.getRpId(request), challenge, null);
 				ServerPropertyHolder serverPropertyHolder = new ServerPropertyHolder();
 				serverPropertyHolder.loadFromServerProperty(serverProperty);
-//				byte[] yourBytes = JsonTools.writeObjectToJson(serverPropertyHolder).getBytes("UTF-8");
+//				byte[] yourBytes = JsonTools.writeObjectToJson(serverPropertyHolder).getBytes(java.nio.charset.StandardCharsets.UTF_8);
 //
 //				resp.put("serverProperty", java.util.Base64.getUrlEncoder().encodeToString(yourBytes));
 

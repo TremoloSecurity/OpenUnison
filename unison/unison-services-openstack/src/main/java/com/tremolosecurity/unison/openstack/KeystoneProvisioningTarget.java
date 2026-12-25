@@ -612,7 +612,7 @@ public class KeystoneProvisioningTarget implements UserStoreProvider {
 			qparams.add(new BasicNameValuePair("name",userID));
 			
 			StringBuffer b = new StringBuffer();
-			b.append(this.url).append("/users?").append(URLEncodedUtils.format(qparams, "UTF-8"));
+			b.append(this.url).append("/users?").append(URLEncodedUtils.format(qparams, java.nio.charset.StandardCharsets.UTF_8));
 			String fullURL = b.toString();
 			String json = this.callWS(token.getAuthToken(), con, fullURL);
 			
@@ -885,7 +885,7 @@ public class KeystoneProvisioningTarget implements UserStoreProvider {
 	
 	private String getGroupID(String token,HttpCon con,String name) throws Exception {
 		StringBuffer b = new StringBuffer();
-		b.append(this.url).append("/groups?name=").append(URLEncoder.encode(name, "UTF-8"));
+		b.append(this.url).append("/groups?name=").append(URLEncoder.encode(name, java.nio.charset.StandardCharsets.UTF_8));
 		String json = this.callWS(token, con, b.toString());
 		Gson gson = new Gson();
 		GroupResponse resp = gson.fromJson(json, GroupResponse.class);
@@ -898,7 +898,7 @@ public class KeystoneProvisioningTarget implements UserStoreProvider {
 
 	private String getRoleID(String token,HttpCon con,String name) throws Exception {
 		StringBuffer b = new StringBuffer();
-		b.append(this.url).append("/roles?name=").append(URLEncoder.encode(name, "UTF-8"));
+		b.append(this.url).append("/roles?name=").append(URLEncoder.encode(name, java.nio.charset.StandardCharsets.UTF_8));
 		String json = this.callWS(token, con, b.toString());
 		Gson gson = new Gson();
 		LoadRoleResponse resp = gson.fromJson(json, LoadRoleResponse.class);
@@ -911,7 +911,7 @@ public class KeystoneProvisioningTarget implements UserStoreProvider {
 	
 	private String getProjectID(String token,HttpCon con,String name) throws Exception {
 		StringBuffer b = new StringBuffer();
-		b.append(this.url).append("/projects?name=").append(URLEncoder.encode(name, "UTF-8"));
+		b.append(this.url).append("/projects?name=").append(URLEncoder.encode(name, java.nio.charset.StandardCharsets.UTF_8));
 		String json = this.callWS(token, con, b.toString());
 		Gson gson = new Gson();
 		ProjectsResponse res = gson.fromJson(json, ProjectsResponse.class);
@@ -924,7 +924,7 @@ public class KeystoneProvisioningTarget implements UserStoreProvider {
 	
 	public String getDomainID(String token,HttpCon con,String name) throws Exception {
 		StringBuffer b = new StringBuffer();
-		b.append(this.url).append("/domains?name=").append(URLEncoder.encode(name, "UTF-8"));
+		b.append(this.url).append("/domains?name=").append(URLEncoder.encode(name, java.nio.charset.StandardCharsets.UTF_8));
 		String json = this.callWS(token, con, b.toString());
 		Gson gson = new Gson();
 		DomainsResponse resp = gson.fromJson(json, DomainsResponse.class);

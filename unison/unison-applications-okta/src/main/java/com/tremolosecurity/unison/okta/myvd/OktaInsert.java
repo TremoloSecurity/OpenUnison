@@ -534,7 +534,7 @@ public class OktaInsert implements Insert {
 		
 		List<User> users = groupApi.listGroupUsers(fromOkta.getId(),null, 100000);
 		for (User user : users) {
-			members.addValue(user.getProfile().getLogin().getBytes("UTF-8"));
+			members.addValue(user.getProfile().getLogin().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		}
 		
 		if (members.size() > 0) {

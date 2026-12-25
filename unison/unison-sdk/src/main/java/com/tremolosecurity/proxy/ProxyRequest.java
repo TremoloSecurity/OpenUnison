@@ -175,7 +175,7 @@ public class ProxyRequest extends HttpServletRequestWrapper {
 				int index = qp.indexOf('=');
 				if (index > 0) {
 					String name = qp.substring(0,qp.indexOf('='));
-					String val = URLDecoder.decode(qp.substring(qp.indexOf('=') + 1),"UTf-8");
+					String val = URLDecoder.decode(qp.substring(qp.indexOf('=') + 1),java.nio.charset.StandardCharsets.UTF_8);
 					this.queryString.add(new NVP(name,val));
 				}
 			}
@@ -280,12 +280,12 @@ public class ProxyRequest extends HttpServletRequestWrapper {
 						String name = token.substring(0,index);
 						
 						if (name.indexOf('%') != -1) {
-							name = URLDecoder.decode(name,"UTF-8");
+							name = URLDecoder.decode(name,java.nio.charset.StandardCharsets.UTF_8);
 						}
 						
 						String val = "";
 						if (index < (token.length() - 1)) {
-							val = URLDecoder.decode(token.substring(token.indexOf('=') + 1), "UTF-8");
+							val = URLDecoder.decode(token.substring(token.indexOf('=') + 1), java.nio.charset.StandardCharsets.UTF_8);
 						} 
 						
 						this.orderedList.add(new NVP(name,val));

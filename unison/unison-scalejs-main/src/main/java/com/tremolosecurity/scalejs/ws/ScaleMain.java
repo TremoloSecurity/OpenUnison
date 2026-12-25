@@ -333,7 +333,7 @@ public class ScaleMain implements HttpFilter {
 			response.getWriter().print(gson.toJson(urls.getUrls()).trim());
 			
 		} else if (request.getMethod().equalsIgnoreCase("GET") && request.getRequestURI().contains("/main/urls/org")) {
-			String id = URLDecoder.decode(request.getRequestURI().substring(request.getRequestURI().lastIndexOf('/') + 1), "UTF-8");
+			String id = URLDecoder.decode(request.getRequestURI().substring(request.getRequestURI().lastIndexOf('/') + 1), java.nio.charset.StandardCharsets.UTF_8);
 			AuthInfo userData = ((AuthController) request.getSession().getAttribute(ProxyConstants.AUTH_CTL)).getAuthInfo();
 			AzSys az = new AzSys();
 			
@@ -379,7 +379,7 @@ public class ScaleMain implements HttpFilter {
 			((ProxyResponse) response.getServletResponse()).pushHeadersAndCookies(null);
 			
 			//response.getWriter().print(gson.toJson(urls.getUrls()).trim());
-			response.getOutputStream().write(gson.toJson(urls.getUrls()).trim().getBytes("UTF-8"));
+			response.getOutputStream().write(gson.toJson(urls.getUrls()).trim().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			
 		}
 		
@@ -582,7 +582,7 @@ public class ScaleMain implements HttpFilter {
 	private void runReport(final HttpFilterRequest request, final HttpFilterResponse response, final Gson gson)
 			throws UnsupportedEncodingException, IOException, MalformedURLException, ProvisioningException,
 			SQLException {
-		String name = URLDecoder.decode(request.getRequestURI().substring(request.getRequestURI().lastIndexOf('/') + 1), "UTF-8");
+		String name = URLDecoder.decode(request.getRequestURI().substring(request.getRequestURI().lastIndexOf('/') + 1), java.nio.charset.StandardCharsets.UTF_8);
 		ReportType reportToRun = null;
 		
 		for (ReportType report : GlobalEntries.getGlobalEntries().getConfigManager().getCfg().getProvisioning().getReports().getReport()) {
@@ -1198,7 +1198,7 @@ public class ScaleMain implements HttpFilter {
 							List<Map<String,String>> wfParams = dwf.generateWorkflows(wf, cfgMgr, params,userData);
 							
 							StringBuffer b = new StringBuffer();
-							b.append('/').append(URLEncoder.encode(wf.getName(),"UTF-8"));
+							b.append('/').append(URLEncoder.encode(wf.getName(),java.nio.charset.StandardCharsets.UTF_8));
 							String uri = b.toString();
 							for (Map<String,String> wfParamSet : wfParams) {
 								DateTime now = new DateTime();

@@ -86,7 +86,7 @@ public class CheckSamlIdPs extends UnisonJob {
 					DocumentBuilderFactory dbFactory = javax.xml.parsers.DocumentBuilderFactory.newInstance();
 			        dbFactory.setNamespaceAware(true);
 					DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-					Document doc = dBuilder.parse(new java.io.ByteArrayInputStream(metadataXml.getBytes("UTF-8")));
+					Document doc = dBuilder.parse(new java.io.ByteArrayInputStream(metadataXml.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 					XPath xpath = javax.xml.xpath.XPathFactory.newInstance().newXPath();
 					
 					Element ed = (Element) xpath.compile("/*[local-name() = 'EntityDescriptor']").evaluate(doc,javax.xml.xpath.XPathConstants.NODE);

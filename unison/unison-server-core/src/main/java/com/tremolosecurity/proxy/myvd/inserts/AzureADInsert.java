@@ -248,7 +248,7 @@ public class AzureADInsert implements Insert {
 			
 			if (userPrincipalName != null) {
 				uri.append("/").append(this.uriPoint).append("/")
-				.append(URLEncoder.encode(userPrincipalName, "UTf-8"));
+				.append(URLEncoder.encode(userPrincipalName, java.nio.charset.StandardCharsets.UTF_8));
 			} else {
 				uri.append("/").append(this.uriPoint);
 			}
@@ -296,7 +296,7 @@ public class AzureADInsert implements Insert {
 				
 				
 				selectAttrs.substring(0, selectAttrs.lastIndexOf(','));
-				uri.append("?$select=").append(URLEncoder.encode(selectAttrs, "UTF-8"));
+				uri.append("?$select=").append(URLEncoder.encode(selectAttrs, java.nio.charset.StandardCharsets.UTF_8));
 				hasParam = true;
 				
 				
@@ -312,7 +312,7 @@ public class AzureADInsert implements Insert {
 				hasParam = true;
 				StringBuffer entraFilter = new StringBuffer();
 				this.stringFilter(filter, entraFilter);
-				uri.append(URLEncoder.encode(entraFilter.toString(),"UTF-8"));
+				uri.append(URLEncoder.encode(entraFilter.toString(),java.nio.charset.StandardCharsets.UTF_8));
 			}
 
 			String json = azureAD.callWS(con, uri.toString());
@@ -400,7 +400,7 @@ public class AzureADInsert implements Insert {
 				for (Object o : res) {
 					JSONObject obj = (JSONObject) o;
 					String luserPrincipalName = (String) obj.get("userPrincipalName");
-					members.addValue(luserPrincipalName.getBytes("UTF-8"));
+					members.addValue(luserPrincipalName.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				}
 				
 				if (members.size() > 0) {

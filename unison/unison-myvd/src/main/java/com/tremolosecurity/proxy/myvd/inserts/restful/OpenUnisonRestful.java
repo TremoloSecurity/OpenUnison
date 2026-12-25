@@ -135,7 +135,7 @@ public class OpenUnisonRestful implements Insert {
             LdapJsonBindRequest bindRequest = new LdapJsonBindRequest();
             bindRequest.setPassword(new String(pwd.getValue()));
             StringBuffer b = new StringBuffer();
-            b.append(this.uriPath).append('/').append(URLEncoder.encode(localBindDN,"UTF-8"));
+            b.append(this.uriPath).append('/').append(URLEncoder.encode(localBindDN,java.nio.charset.StandardCharsets.UTF_8));
 
             StringBuffer urlBuffer = new StringBuffer();
             urlBuffer.append(this.urlBase);
@@ -222,9 +222,9 @@ public class OpenUnisonRestful implements Insert {
 
             StringBuffer b = new StringBuffer();
             b.append(this.uriPath).append('/')
-                    .append(URLEncoder.encode(localBindDN,"UTF-8"))
+                    .append(URLEncoder.encode(localBindDN,java.nio.charset.StandardCharsets.UTF_8))
                     .append('/')
-                    .append(URLEncoder.encode(searchScope,"UTF-8"));
+                    .append(URLEncoder.encode(searchScope,java.nio.charset.StandardCharsets.UTF_8));
 
 
 
@@ -234,10 +234,10 @@ public class OpenUnisonRestful implements Insert {
             StringBuffer urlBuffer = new StringBuffer();
             urlBuffer.append(this.urlBase).append(b);
 
-            urlBuffer.append("?filter=").append(URLEncoder.encode(filter.getRoot().toString(),"UTF-8"));
+            urlBuffer.append("?filter=").append(URLEncoder.encode(filter.getRoot().toString(),java.nio.charset.StandardCharsets.UTF_8));
 
             for (Attribute attribute : attributes) {
-                urlBuffer.append("&attributes=").append(URLEncoder.encode(attribute.getAttribute().getName(),"UTF-8"));
+                urlBuffer.append("&attributes=").append(URLEncoder.encode(attribute.getAttribute().getName(),java.nio.charset.StandardCharsets.UTF_8));
             }
 
             HttpGet get = new HttpGet(urlBuffer.toString());

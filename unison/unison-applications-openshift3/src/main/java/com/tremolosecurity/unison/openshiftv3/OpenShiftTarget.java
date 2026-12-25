@@ -1367,7 +1367,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 				HttpGet get = new HttpGet(b.toString());
 				b.setLength(0);
 				b.append(this.userName).append(':').append(this.password);
-				String b64 = Base64.encodeBase64String(b.toString().getBytes("UTF-8"));
+				String b64 = Base64.encodeBase64String(b.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				b.setLength(0);
 				b.append("Basic ").append(b64.substring(0, b64.length() - 2));
 				get.addHeader(new BasicHeader("Authorization",b.toString()));
@@ -1692,7 +1692,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
             pem = new String(java.util.Base64.getDecoder().decode(pem));
         }
 
-        ByteArrayInputStream bais = new ByteArrayInputStream(pem.getBytes("UTF-8"));
+        ByteArrayInputStream bais = new ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         Collection<? extends java.security.cert.Certificate> c = cf.generateCertificates(bais);
         return (X509Certificate) c.iterator().next();
@@ -1751,7 +1751,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 				
 				// add ca cert
 				String pem = new String(java.util.Base64.getDecoder().decode(certAuthorityData));
-				ByteArrayInputStream bais = new ByteArrayInputStream(pem.getBytes("UTF-8"));
+				ByteArrayInputStream bais = new ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		        CertificateFactory cf = CertificateFactory.getInstance("X.509");
 		        Collection<? extends java.security.cert.Certificate> c = cf.generateCertificates(bais);
 		        int i = 0;
@@ -1762,7 +1762,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 		        
 		        // add key
 		        pem = new String(java.util.Base64.getDecoder().decode(clientCert));
-				bais = new ByteArrayInputStream(pem.getBytes("UTF-8"));
+				bais = new ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		        cf = CertificateFactory.getInstance("X.509");
 		        c = cf.generateCertificates(bais);
 		        
@@ -1774,7 +1774,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 		        }
 		        
 		        pem = new String(java.util.Base64.getDecoder().decode(clientKey));
-				bais = new ByteArrayInputStream(pem.getBytes("UTF-8"));
+				bais = new ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				Object parsed = new org.bouncycastle.openssl.PEMParser(new InputStreamReader(bais)).readObject();
 			    KeyPair pair = new org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter().getKeyPair((org.bouncycastle.openssl.PEMKeyPair)parsed);
 		        

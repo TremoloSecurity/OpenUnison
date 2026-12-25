@@ -163,7 +163,7 @@ public class GitlabUserProvider implements UserStoreProviderWithAddGroup {
 			try {
 			
 				for (GitlabFedIdentity id : ids) {
-					HttpPut getmembers = new HttpPut(new StringBuilder().append(this.url).append("/api/v4/users/").append(newUser.getId()).append("?provider=").append(id.getProvider()).append("&extern_uid=").append(URLEncoder.encode(user.getUserID(), "UTF-8")).toString());
+					HttpPut getmembers = new HttpPut(new StringBuilder().append(this.url).append("/api/v4/users/").append(newUser.getId()).append("?provider=").append(id.getProvider()).append("&extern_uid=").append(URLEncoder.encode(user.getUserID(), java.nio.charset.StandardCharsets.UTF_8)).toString());
 					CloseableHttpResponse resp = http.execute(getmembers);
 					
 					if (resp.getStatusLine().getStatusCode() != 200) {
@@ -318,7 +318,7 @@ public class GitlabUserProvider implements UserStoreProviderWithAddGroup {
 					
 					if (! found) {
 					
-						HttpPut getmembers = new HttpPut(new StringBuilder().append(this.url).append("/api/v4/users/").append(toSave.getId()).append("?provider=").append(id.getProvider()).append("&extern_uid=").append(URLEncoder.encode(user.getUserID(), "UTF-8")).toString());
+						HttpPut getmembers = new HttpPut(new StringBuilder().append(this.url).append("/api/v4/users/").append(toSave.getId()).append("?provider=").append(id.getProvider()).append("&extern_uid=").append(URLEncoder.encode(user.getUserID(), java.nio.charset.StandardCharsets.UTF_8)).toString());
 						CloseableHttpResponse resp = http.execute(getmembers);
 						
 						if (resp.getStatusLine().getStatusCode() != 200) {

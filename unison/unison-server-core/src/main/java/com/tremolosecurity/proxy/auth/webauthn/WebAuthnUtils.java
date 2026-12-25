@@ -68,7 +68,7 @@ public class WebAuthnUtils {
 
 		String srcjson = JsonTools.writeObjectToJson(spHolder);
 
-		byte[] encoded = srcjson.getBytes("UTF-8");
+		byte[] encoded = srcjson.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         EncryptedMessage msg = null;
         try {
             msg = AesTools.encryptToEM(encoded,key);
@@ -84,7 +84,7 @@ public class WebAuthnUtils {
 
 		DeflaterOutputStream compressor = new DeflaterOutputStream(baos, new Deflater(Deflater.BEST_COMPRESSION, true));
 
-		compressor.write(json.getBytes("UTF-8"));
+		compressor.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		compressor.flush();
 		compressor.close();
 		String base64encoded = java.util.Base64.getUrlEncoder().encodeToString(baos.toByteArray());
@@ -104,12 +104,11 @@ public class WebAuthnUtils {
 
 		try {
 			byte[] bytes = AesTools.decryptFromEM(msg,key,true);
-			return (ServerPropertyHolder) JsonTools.readObjectFromJson(new String(bytes,"UTF-8"));
+			return (ServerPropertyHolder) JsonTools.readObjectFromJson(new String(bytes,java.nio.charset.StandardCharsets.UTF_8));
 
 
 		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException |
-				 InvalidAlgorithmParameterException | IllegalBlockSizeException | BadPaddingException |
-				 UnsupportedEncodingException e) {
+				 InvalidAlgorithmParameterException | IllegalBlockSizeException | BadPaddingException  e) {
 			throw new ProvisioningException("Could not decrypt message",e);
 		}
 	}
@@ -143,7 +142,7 @@ public class WebAuthnUtils {
 		
 		Gson gson = new Gson();
 		
-		compressor.write(gson.toJson(msg).getBytes("UTF-8"));
+		compressor.write(gson.toJson(msg).getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		compressor.flush();
 		compressor.close();
 		

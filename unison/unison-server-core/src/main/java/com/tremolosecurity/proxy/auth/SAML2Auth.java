@@ -415,7 +415,7 @@ public class SAML2Auth implements AuthMechanism {
 
 				
 				
-				byte[] bxml = xml.getBytes("UTF-8");
+				byte[] bxml = xml.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
 				ByteArrayOutputStream baos = new ByteArrayOutputStream();
 				
@@ -435,7 +435,7 @@ public class SAML2Auth implements AuthMechanism {
 				random.nextBytes(idBytes);
 				
 				
-				query.append("SAMLRequest=").append(URLEncoder.encode(b64,"UTF-8")).append("&RelayState=").append(URLEncoder.encode(Hex.encodeHexString(idBytes),"UTF-8"));
+				query.append("SAMLRequest=").append(URLEncoder.encode(b64,java.nio.charset.StandardCharsets.UTF_8)).append("&RelayState=").append(URLEncoder.encode(Hex.encodeHexString(idBytes),java.nio.charset.StandardCharsets.UTF_8));
 				
 				
 				if (signAuthnReq) {
@@ -445,8 +445,8 @@ public class SAML2Auth implements AuthMechanism {
 					String xmlSigAlg = SAML2Auth.xmlDigSigAlgs.get(sigAlg);
 					String javaSigAlg = SAML2Auth.javaDigSigAlgs.get(sigAlg);
 					
-					//sb.append("SAMLRequest=").append(xml).append("&SigAlg=").append(URLEncoder.encode("http://www.w3.org/2000/09/xmldsig#rsa-sha1", "UTF-8"));
-					query.append("&SigAlg=").append(URLEncoder.encode(xmlSigAlg,"UTF-8"));
+					//sb.append("SAMLRequest=").append(xml).append("&SigAlg=").append(URLEncoder.encode("http://www.w3.org/2000/09/xmldsig#rsa-sha1", java.nio.charset.StandardCharsets.UTF_8));
+					query.append("&SigAlg=").append(URLEncoder.encode(xmlSigAlg,java.nio.charset.StandardCharsets.UTF_8));
 					
 					
 					java.security.Signature signer = java.security.Signature.getInstance(javaSigAlg);
@@ -457,9 +457,9 @@ public class SAML2Auth implements AuthMechanism {
 					String spSigKey = authParams.get("spSigKey").getValues().get(0);
 					
 					signer.initSign(cfgMgr.getPrivateKey(spSigKey));
-					signer.update(query.toString().getBytes("UTF-8"));
+					signer.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 					String base64Sig = new String(Base64.encodeBase64(signer.sign()));
-					query.append("&Signature=").append(URLEncoder.encode(base64Sig,"UTF-8"));
+					query.append("&Signature=").append(URLEncoder.encode(base64Sig,java.nio.charset.StandardCharsets.UTF_8));
 				}
 				
 				redirURL.append(redirAuthnReqTo).append("?").append(query.toString());
@@ -641,7 +641,7 @@ public class SAML2Auth implements AuthMechanism {
 		String samlResp = req.getParameter("SAMLResponse");
 		String xml = null;
 		
-		xml = new String(Base64.decodeBase64(samlResp), "UTF-8");
+		xml = new String(Base64.decodeBase64(samlResp), java.nio.charset.StandardCharsets.UTF_8);
 		
 
 		
@@ -1517,9 +1517,9 @@ public class SAML2Auth implements AuthMechanism {
 				
 				
 				sigv.initVerify(cert.getPublicKey());
-				sigv.update(query.toString().getBytes("UTF-8"));
+				sigv.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				
-				if (sigv.verify(Base64.decodeBase64(authnSig.getBytes("UTF-8")))) {
+				if (sigv.verify(Base64.decodeBase64(authnSig.getBytes(java.nio.charset.StandardCharsets.UTF_8)))) {
 					validated = true;
 				}
 			}
@@ -1711,9 +1711,9 @@ public class SAML2Auth implements AuthMechanism {
 				
 				
 				sigv.initVerify(cert.getPublicKey());
-				sigv.update(query.toString().getBytes("UTF-8"));
+				sigv.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				
-				if (sigv.verify(Base64.decodeBase64(authnSig.getBytes("UTF-8")))) {
+				if (sigv.verify(Base64.decodeBase64(authnSig.getBytes(java.nio.charset.StandardCharsets.UTF_8)))) {
 					validated = true;
 				}
 			}
@@ -1729,7 +1729,7 @@ public class SAML2Auth implements AuthMechanism {
 			
 		} 
 		
-		response.sendRedirect(new StringBuilder().append(logoutURL).append("?logoutreq=").append(URLEncoder.encode(logout.getID(), "UTF-8")).toString());
+		response.sendRedirect(new StringBuilder().append(logoutURL).append("?logoutreq=").append(URLEncoder.encode(logout.getID(), java.nio.charset.StandardCharsets.UTF_8)).toString());
 		
 		
 		

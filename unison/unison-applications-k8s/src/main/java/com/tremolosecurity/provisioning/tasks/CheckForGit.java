@@ -111,13 +111,11 @@ public class CheckForGit implements CustomTask {
 			request.put("namespaceGitUrl", user.getAttribs().get("gitUrl").getValues().get(0));
 			request.put("gitUrlAnnotation", "tremolo.io/giturl: " + user.getAttribs().get("gitUrl").getValues().get(0));
 			
-			try {
-				String privateKey = user.getAttribs().get("gitSshKey").getValues().get(0).trim() + "\n";
-				String b64Key = java.util.Base64.getEncoder().encodeToString(privateKey.getBytes("UTF-8"));
-				request.put("b64sshkey", b64Key);
-			} catch (UnsupportedEncodingException e) {
-				throw new ProvisioningException("Could not generate base64 key",e);
-			}
+
+			String privateKey = user.getAttribs().get("gitSshKey").getValues().get(0).trim() + "\n";
+			String b64Key = java.util.Base64.getEncoder().encodeToString(privateKey.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			request.put("b64sshkey", b64Key);
+
 		} else {
 			// this is not an add, get the git URL from the namespace
 			String namespaceUri = "/api/v1/namespaces/" + localNamespace;

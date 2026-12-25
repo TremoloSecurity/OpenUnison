@@ -125,10 +125,7 @@ public class LdapConnection {
 			} 
 			
 			this.con.connect(hostToUse, port);
-			this.con.bind(3,bindDN,password.getBytes("UTF-8"));
-		} catch (UnsupportedEncodingException e) {
-			logger.error("Could not bind",e);
-			this.connect(num + 1);
+			this.con.bind(3,bindDN,password.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		} catch (LDAPException e) {
 			logger.error("Could not bind",e);
 			this.connect(num + 1);

@@ -126,7 +126,7 @@ public class SessionTools {
                 for (int i = 0; i < cookies.length; i++) {
                     if (cookies[i].getName().equals("autoIdmAppName")) {
                         appName = URLDecoder.decode(cookies[i].getValue(),
-                                "UTF-8");
+                                java.nio.charset.StandardCharsets.UTF_8);
                         break;
                     }
                 }
@@ -301,7 +301,7 @@ public class SessionTools {
         String tokenHeader = new String(
                 org.bouncycastle.util.encoders.Base64
                         .decode(sessionCookie.getValue().getBytes(
-                                "UTF-8")));
+                                java.nio.charset.StandardCharsets.UTF_8)));
         Gson gson = new Gson();
         Token token = gson.fromJson(tokenHeader, Token.class);
 
@@ -347,7 +347,7 @@ public class SessionTools {
 
         String cookie = gson.toJson(token);
 
-        byte[] btoken = cookie.getBytes("UTF-8");
+        byte[] btoken = cookie.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         String encCookie = new String(
                 org.bouncycastle.util.encoders.Base64.encode(btoken));
 

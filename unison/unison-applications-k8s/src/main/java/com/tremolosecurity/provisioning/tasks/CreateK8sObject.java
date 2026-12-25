@@ -146,7 +146,7 @@ public class CreateK8sObject implements CustomTask {
             
             if (this.yaml) {
     			Yaml yaml = new Yaml();
-    			Map<String,Object> map= (Map<String, Object>) yaml.load(new ByteArrayInputStream(localTemplate.getBytes("UTF-8")));
+    			Map<String,Object> map= (Map<String, Object>) yaml.load(new ByteArrayInputStream(localTemplate.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     			JSONObject jsonObject=new JSONObject(map);
     			localTemplateJSON = jsonObject.toJSONString();
     		} else {
@@ -211,7 +211,7 @@ public class CreateK8sObject implements CustomTask {
             		JSONObject fileInfo = new JSONObject();
             		fileInfo.put("fileName",fileName);
             		fileInfo.put("dirName",dirName);
-            		fileInfo.put("data",Base64.getEncoder().encodeToString(localTemplate.getBytes("UTF-8")));
+            		fileInfo.put("data",Base64.getEncoder().encodeToString(localTemplate.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             		
             		GitFile gitFile = new GitFile(fileName,dirName,localTemplate);
             		

@@ -1789,7 +1789,7 @@ public class ProvisioningEngineImpl implements ProvisioningEngine {
 				ByteArrayOutputStream baos = new ByteArrayOutputStream();
 				DeflaterOutputStream compressor  = new DeflaterOutputStream(baos,new Deflater(Deflater.BEST_COMPRESSION,true));
 				
-				compressor.write(json.getBytes("UTF-8"));
+				compressor.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				compressor.flush();
 				compressor.close();
 				
@@ -1907,11 +1907,11 @@ public class ProvisioningEngineImpl implements ProvisioningEngine {
 		try {
 			String json = JsonTools.writeObjectToJson(o);
 			
-			byte[] encoded = json.getBytes("UTF-8");
+			byte[] encoded = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 			EncryptedMessage msg = AesTools.encryptToEM(encoded, key);
 			
 			return msg;
-		} catch (IOException | NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException e) {
+		} catch ( NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException e) {
 			throw new ProvisioningException("Could not encrypt message",e);
 		}
 		
@@ -1930,8 +1930,8 @@ public class ProvisioningEngineImpl implements ProvisioningEngine {
 			byte[] bytes = AesTools.decryptFromEM(msg,key,true);
 			
 			
-			return JsonTools.readObjectFromJson(new String(bytes,"UTF-8"));
-		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | InvalidAlgorithmParameterException | IllegalBlockSizeException | BadPaddingException | UnsupportedEncodingException  e) {
+			return JsonTools.readObjectFromJson(new String(bytes,java.nio.charset.StandardCharsets.UTF_8));
+		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | InvalidAlgorithmParameterException | IllegalBlockSizeException | BadPaddingException   e) {
 			throw new ProvisioningException("Could not decrypt message",e);
 		}
 		

@@ -112,13 +112,13 @@ public class CreateOTPKey implements CustomTask {
 		String attrVal = null;
 		try {
 			ByteArrayOutputStream baos = new ByteArrayOutputStream();
-			baos.write(json.getBytes("UTF-8"));
+			baos.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			
 			Token token = AesTools.encryptToToken(baos.toByteArray(), sc);
 
 			
 			json = gson.toJson(token);
-			attrVal = new String(org.bouncycastle.util.encoders.Base64.encode(json.getBytes("UTF-8")));
+			attrVal = new String(org.bouncycastle.util.encoders.Base64.encode(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 			
 			
 			

@@ -181,7 +181,7 @@ public class KubectlTokenLoader implements TokenLoader {
             String kubectTemplateLocal = this.kubectlTemplate;
             String winKubCtlLocal = this.kubectlWinUsage;
             if (k8sCert != null) {
-            	templateObjects.put("k8s_b64_cert", new String(Base64.encodeBase64(k8sCert.getBytes("UTF-8"))));
+            	templateObjects.put("k8s_b64_cert", new String(Base64.encodeBase64(k8sCert.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
             	templateObjects.put("k8s_newline_cert",k8sCert.replace("\n", "\\n"));
             	templateObjects.put("k8s_newline_cert_win",k8sCert.replace("\n", "`n"));
             } else {
@@ -196,7 +196,7 @@ public class KubectlTokenLoader implements TokenLoader {
             
             
             if (ouCert != null) {
-            	templateObjects.put("ou_b64_cert",new String(Base64.encodeBase64(ouCert.getBytes("UTF-8"))));
+            	templateObjects.put("ou_b64_cert",new String(Base64.encodeBase64(ouCert.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
             	
             } 
             

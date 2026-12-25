@@ -368,7 +368,7 @@ public class AddPortalRolesAsAttribute implements Insert {
 				
 			}
 			
-			try {
+
 				
 				Collections.sort(sortedRoles, new Comparator<RoleInfo>() {
 					@Override
@@ -385,10 +385,8 @@ public class AddPortalRolesAsAttribute implements Insert {
 					portalGroupVals.add(ri.toJSON());
 				}
 				
-				portalGroups.addValue(portalGroupVals.toString().getBytes("UTF-8"));
-			} catch (UnsupportedEncodingException e) {
-				// can't happen
-			}
+				portalGroups.addValue(portalGroupVals.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
 			entry.getEntry().getAttributeSet().add(portalGroups);
 		}
 

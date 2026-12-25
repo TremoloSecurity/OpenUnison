@@ -275,7 +275,7 @@ static Logger logger = org.apache.logging.log4j.LogManager.getLogger(UnisonServl
 									ProxyResponse.addCookieToResponse(holder, lsessionCookieName, (HttpServletResponse) response);
 								}
 								
-								Cookie appCookieName = new Cookie("autoIdmAppName",URLEncoder.encode(holder.getApp().getName(),"UTF-8"));
+								Cookie appCookieName = new Cookie("autoIdmAppName",URLEncoder.encode(holder.getApp().getName(),java.nio.charset.StandardCharsets.UTF_8));
 								if (domain != null) {
 									appCookieName.setDomain(domain);
 								}

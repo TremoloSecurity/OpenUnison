@@ -257,7 +257,7 @@ public class TokenPostAuth implements PostAuthSuccess {
 		String json = gson.toJson(access);
 		
 		resp.setContentType("application/json");
-		resp.getOutputStream().write(json.getBytes("UTF-8"));
+		resp.getOutputStream().write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		resp.getOutputStream().flush();
 		
 		if (logger.isDebugEnabled()) {

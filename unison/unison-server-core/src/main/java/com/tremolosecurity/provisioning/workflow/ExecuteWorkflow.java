@@ -52,7 +52,7 @@ public class ExecuteWorkflow {
 			LastMile lm = new LastMile();
 			lm.loadLastMielToken(wfcall.getEncryptedParams(), GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(GlobalEntries.getGlobalEntries().getConfigManager().getCfg().getProvisioning().getApprovalDB().getEncryptionKey()));
 			StringBuffer b = new StringBuffer();
-			b.append('/').append(URLEncoder.encode(wfcall.getName(), "UTF-8"));
+			b.append('/').append(URLEncoder.encode(wfcall.getName(), java.nio.charset.StandardCharsets.UTF_8));
 			if (! lm.isValid(b.toString())) {
 				throw new ProvisioningException("Invalid parameters");
 			} else {

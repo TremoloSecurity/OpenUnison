@@ -422,12 +422,10 @@ public class GitHubProvider implements UserStoreProviderWithAddGroup {
 		}
 
 		PEMParser pemParser;
-		try {
-			pemParser = new PEMParser(
-					new InputStreamReader(new ByteArrayInputStream(decoded.getBytes("UTF-8"))));
-		} catch (UnsupportedEncodingException e) {
-			throw new ProvisioningException("Could not parse private key",e);
-		}
+
+		pemParser = new PEMParser(
+				new InputStreamReader(new ByteArrayInputStream(decoded.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+
 		JcaPEMKeyConverter converter = new JcaPEMKeyConverter();
 		try {
 

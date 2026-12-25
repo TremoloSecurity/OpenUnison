@@ -992,15 +992,15 @@ public class LDAPProvider implements UserStoreProviderWithAddGroup,LDAPInterface
 		String description = null;
 
 		if (group.getAttribute("cn") != null) {
-			cn = new String(group.getAttribute("cn").getByteValue(),"UTF-8");
+			cn = new String(group.getAttribute("cn").getByteValue(),java.nio.charset.StandardCharsets.UTF_8);
 		}
 
 		if (group.getAttribute(this.groupIdAttribute) != null) {
-			id = new String(group.getAttribute(this.groupIdAttribute).getByteValue(),"UTF-8");
+			id = new String(group.getAttribute(this.groupIdAttribute).getByteValue(),java.nio.charset.StandardCharsets.UTF_8);
 		}
 
 		if (group.getAttribute("description") != null) {
-			description = new String(group.getAttribute("description").getByteValue(),"UTF-8");
+			description = new String(group.getAttribute("description").getByteValue(),java.nio.charset.StandardCharsets.UTF_8);
 		}
 
 		Group tremoloGroup = new Group(cn,description,id);
@@ -1008,7 +1008,7 @@ public class LDAPProvider implements UserStoreProviderWithAddGroup,LDAPInterface
 		LDAPAttribute members = group.getAttribute(this.cfgMgr.getCfg().getGroupMemberAttribute());
 		if (members != null) {
 			for (ByteArray memberBytes : members.getAllValues()) {
-				String memberDN = new String(memberBytes.getValue(), "UTF-8");
+				String memberDN = new String(memberBytes.getValue(), java.nio.charset.StandardCharsets.UTF_8);
 				LDAPSearchResults gsearch = con.getConnection().search(memberDN, 0, equal("objectClass",this.cfgMgr.getCfg().getUserObjectClass()).toString(), new String[]{this.userIDAttribute,this.uniqueIdAttribute} , false);
 				if (gsearch.hasMore()) {
 					try {
@@ -1018,7 +1018,7 @@ public class LDAPProvider implements UserStoreProviderWithAddGroup,LDAPInterface
 						if (idAttribute == null) {
 							logger.warn(String.format("Group member %s does not have a %s attribute",memberDN,this.uniqueIdAttribute));
 						} else {
-							tremoloGroup.getMembers().add(new String(idAttribute.getByteValue(),"UTF-8"));
+							tremoloGroup.getMembers().add(new String(idAttribute.getByteValue(),java.nio.charset.StandardCharsets.UTF_8));
 						}
 					} catch (LDAPException e) {
 						if (e.getResultCode() == LDAPException.NO_SUCH_OBJECT) {
@@ -1042,12 +1042,10 @@ public class LDAPProvider implements UserStoreProviderWithAddGroup,LDAPInterface
 				Attribute groupAttr = new Attribute((String)attrName);
 				LDAPAttribute vals = attrs.getAttribute((String)attrName);
 				vals.getAllValues().forEach(val -> {
-try {
-groupAttr.getValues().add(new String(val.getValue(),"UTF-8"));
-} catch (UnsupportedEncodingException e) {
-// do nothing
-}
-});
+
+				groupAttr.getValues().add(new String(val.getValue(),java.nio.charset.StandardCharsets.UTF_8));
+
+				});
 
 				tremoloGroup.getAttributes().put((String)attrName,groupAttr);
 			}
@@ -1098,7 +1096,7 @@ groupAttr.getValues().add(new String(val.getValue(),"UTF-8"));
 				LDAPSearchResults res = con.getConnection().search(this.searchBase, 2, ldapFilter, new String[] {}, false);
 				while (res.hasMore()) {
 					LDAPEntry entry = res.next();
-					String uid = new String(entry.getAttribute(this.userIDAttribute).getByteValue(),"UTF-8");
+					String uid = new String(entry.getAttribute(this.userIDAttribute).getByteValue(),java.nio.charset.StandardCharsets.UTF_8);
 					users.add(this.entry2user(uid,con.getConnection(),entry,false));
 				}
 

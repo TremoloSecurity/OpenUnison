@@ -1144,7 +1144,7 @@ public class OpenUnisonUtils {
 			}
 			
 			String withProps = OpenUnisonConfigLoader.generateOpenUnisonConfig(unisonXMLFile);
-			in = new ByteArrayInputStream(withProps.getBytes("UTF-8"));
+			in = new ByteArrayInputStream(withProps.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			
 		} else {
 			in = new FileInputStream(unisonXMLFile);

@@ -482,11 +482,11 @@ public class Saml2Idp implements IdentityProvider {
 			if (authnSig != null) {
 				String sigAlg = request.getParameter("SigAlg");
 				StringBuffer query = new StringBuffer();
-				query.append("SAMLRequest=").append(URLEncoder.encode(request.getParameter("SAMLRequest"),"UTF-8"));
+				query.append("SAMLRequest=").append(URLEncoder.encode(request.getParameter("SAMLRequest"),java.nio.charset.StandardCharsets.UTF_8));
 				if (relayState != null) {
-					query.append("&RelayState=").append(URLEncoder.encode(relayState,"UTF-8"));
+					query.append("&RelayState=").append(URLEncoder.encode(relayState,java.nio.charset.StandardCharsets.UTF_8));
 				}
-				query.append("&SigAlg=").append(URLEncoder.encode(sigAlg,"UTF-8"));
+				query.append("&SigAlg=").append(URLEncoder.encode(sigAlg,java.nio.charset.StandardCharsets.UTF_8));
 				
 				String validationCert = trust.spSigCert;
 				UrlHolder holder = (UrlHolder) request.getAttribute(ProxyConstants.AUTOIDM_CFG);
@@ -505,9 +505,9 @@ public class Saml2Idp implements IdentityProvider {
 				
 				
 				sigv.initVerify(cert.getPublicKey());
-				sigv.update(query.toString().getBytes("UTF-8"));
+				sigv.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				
-				if (! sigv.verify(Base64.decodeBase64(authnSig.getBytes("UTF-8")))) {
+				if (! sigv.verify(Base64.decodeBase64(authnSig.getBytes(java.nio.charset.StandardCharsets.UTF_8)))) {
 					throw new Exception("Signature verification failed");
 				}
 				
@@ -852,7 +852,7 @@ public class Saml2Idp implements IdentityProvider {
 			logger.debug(respXML);
 		}
 		
-		String base64 = Base64.encodeBase64String(respXML.getBytes("UTF-8"));
+		String base64 = Base64.encodeBase64String(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		
 		request.setAttribute("postdata", base64);
 		request.setAttribute("postaction", transaction.postToURL);
@@ -945,7 +945,7 @@ public class Saml2Idp implements IdentityProvider {
 			logger.debug(respXML);
 		}
 		
-		String base64 = Base64.encodeBase64String(respXML.getBytes("UTF-8"));
+		String base64 = Base64.encodeBase64String(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		
 		request.setAttribute("postdata", base64);
 		request.setAttribute("postaction", transaction.postToURL);

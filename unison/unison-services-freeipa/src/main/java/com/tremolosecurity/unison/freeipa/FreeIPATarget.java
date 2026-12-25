@@ -753,7 +753,7 @@ public class FreeIPATarget implements UserStoreProviderWithAddGroup{
 		List<NameValuePair> formparams = new ArrayList<NameValuePair>();
 		formparams.add(new BasicNameValuePair("user", lusername));
 		formparams.add(new BasicNameValuePair("password", lpassword));
-		UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, "UTF-8");
+		UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, java.nio.charset.StandardCharsets.UTF_8);
 
 		
 		httppost.setEntity(entity);
@@ -809,7 +809,7 @@ public class FreeIPATarget implements UserStoreProviderWithAddGroup{
 					formparams.add(new BasicNameValuePair("user", principal.getUid()));
 					formparams.add(new BasicNameValuePair("old_password", user.getPassword()));
 					formparams.add(new BasicNameValuePair("new_password", user.getPassword()));
-					UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, "UTF-8");
+					UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, java.nio.charset.StandardCharsets.UTF_8);
 	
 					
 					httppost.setEntity(entity);

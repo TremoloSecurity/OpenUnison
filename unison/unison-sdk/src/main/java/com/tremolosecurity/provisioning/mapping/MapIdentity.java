@@ -383,11 +383,8 @@ public class MapIdentity implements Serializable {
 			LDAPAttribute ldapAttr = new  LDAPAttribute(name);
 			switch (mapping.type) {
 				case staticValue:
-					try {
-						ldapAttr.addValue(mapping.staticValue.getBytes("UTF-8"));
-					} catch (UnsupportedEncodingException e) {
-						
-					}
+					ldapAttr.addValue(mapping.staticValue.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
 					break;
 				case userAttr:
 					LDAPAttribute source = entry.getEntry().getAttribute(mapping.userAttr);
@@ -401,11 +398,7 @@ public class MapIdentity implements Serializable {
 					Attribute mappedUser = mapping.mapping.doMapping(srcUser, name);
 					if (mappedUser != null) {
 						for (String val : mappedUser.getValues()) {
-							try {
-								ldapAttr.addValue(val.getBytes("UTF-8"));
-							} catch (UnsupportedEncodingException e) {
-								
-							}
+								ldapAttr.addValue(val.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 						}
 					}
 					break;
@@ -425,11 +418,9 @@ public class MapIdentity implements Serializable {
 					 }
 					
 					 String newVal = b.toString();
-					try {
-						ldapAttr.addValue(b.toString().getBytes("UTF-8"));
-					} catch (UnsupportedEncodingException e) {
-						
-					}
+
+						ldapAttr.addValue(b.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
 					 break;
 					
 			}

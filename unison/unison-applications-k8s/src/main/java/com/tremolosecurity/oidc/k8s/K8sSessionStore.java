@@ -357,9 +357,9 @@ public class K8sSessionStore implements OidcSessionStore {
 	private String encryptToken(String codeTokenKeyName, Gson gson, String data)
 			throws UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException,
 			IllegalBlockSizeException, BadPaddingException, IOException {
-		byte[] bjson = data.getBytes("UTF-8");
+		byte[] bjson = data.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 		Token token = AesTools.encryptToToken(bjson,codeTokenKeyName);
-		byte[] bxml = gson.toJson(token).getBytes("UTF-8");
+		byte[] bxml = gson.toJson(token).getBytes(java.nio.charset.StandardCharsets.UTF_8);
 		ByteArrayOutputStream baos = new ByteArrayOutputStream();
 		DeflaterOutputStream compressor  = new DeflaterOutputStream(baos,new Deflater(Deflater.BEST_COMPRESSION,true));
 		compressor.write(bxml);

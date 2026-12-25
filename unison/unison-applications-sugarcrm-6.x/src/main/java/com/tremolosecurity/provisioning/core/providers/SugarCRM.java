@@ -394,7 +394,7 @@ public class SugarCRM implements UserStoreProvider {
 
 		login.setUser_name(this.userName);
 		login.setPassword(getHexString(md.digest(this.password
-				.getBytes("UTF-8"))));
+				.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
 
 		UserAuth userAuth = new UserAuth();
 		userAuth.setUser_auth(login);
@@ -438,7 +438,7 @@ public class SugarCRM implements UserStoreProvider {
 			formparams.add(new BasicNameValuePair("response_type", "json"));
 			formparams.add(new BasicNameValuePair("rest_data", jsonLogin));
 			UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams,
-					"UTF-8");
+					java.nio.charset.StandardCharsets.UTF_8);
 	
 			httppost.setEntity(entity);
 	

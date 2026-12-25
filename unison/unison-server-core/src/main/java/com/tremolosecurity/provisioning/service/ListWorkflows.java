@@ -90,7 +90,7 @@ public class ListWorkflows extends HttpServlet {
 							List<Map<String,String>> wfParams = dwf.generateWorkflows(wf, GlobalEntries.getGlobalEntries().getConfigManager(), params);
 							
 							StringBuffer b = new StringBuffer();
-							b.append('/').append(URLEncoder.encode(wf.getName(),"UTF-8"));
+							b.append('/').append(URLEncoder.encode(wf.getName(),java.nio.charset.StandardCharsets.UTF_8));
 							String uri = b.toString();
 							for (Map<String,String> wfParamSet : wfParams) {
 								DateTime now = new DateTime();

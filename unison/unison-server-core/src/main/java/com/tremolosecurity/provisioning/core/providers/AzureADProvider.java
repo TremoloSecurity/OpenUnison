@@ -370,7 +370,7 @@ public class AzureADProvider implements UserStoreProviderWithAddGroup {
 		try {
 			con = this.createClient();
 			StringBuilder sb = new StringBuilder();
-			this.callWSPatchJson(con, sb.append("/users/").append(URLEncoder.encode(user.getUserID(), "UTf-8")).toString(), patch.toString());
+			this.callWSPatchJson(con, sb.append("/users/").append(URLEncoder.encode(user.getUserID(), java.nio.charset.StandardCharsets.UTF_8)).toString(), patch.toString());
 			
 			for (AttributeChange change : changes) {
 				this.cfgMgr.getProvisioningEngine().logAction(this.name,false, change.action,  approvalID, workflow, change.name, change.value);
@@ -468,7 +468,7 @@ public class AzureADProvider implements UserStoreProviderWithAddGroup {
 		
 		try {
 			con = this.createClient();
-			this.callDelete(con, new StringBuilder().append("/users/").append(URLEncoder.encode(user.getUserID(), "UTf-8")).toString()  );
+			this.callDelete(con, new StringBuilder().append("/users/").append(URLEncoder.encode(user.getUserID(), java.nio.charset.StandardCharsets.UTF_8)).toString()  );
 			this.cfgMgr.getProvisioningEngine().logAction(this.name,true, ActionType.Delete,  approvalID, workflow, "userPrincipalName", user.getUserID());
 		} catch (Exception e) {
 			throw new ProvisioningException("Could not delete user",e);
@@ -484,7 +484,7 @@ public class AzureADProvider implements UserStoreProviderWithAddGroup {
 	}
 	
 	private String getUpnFromId(HttpCon con,String id) throws ClientProtocolException, UnsupportedEncodingException, IOException, ParseException, ProvisioningException {
-		String json = this.callWS(con, new StringBuilder().append("/users/").append(URLEncoder.encode(id, "UTf-8")).toString()  );
+		String json = this.callWS(con, new StringBuilder().append("/users/").append(URLEncoder.encode(id, java.nio.charset.StandardCharsets.UTF_8)).toString()  );
 		
 		
 		JSONObject root = (JSONObject) new JSONParser().parse(json);
@@ -525,7 +525,7 @@ public class AzureADProvider implements UserStoreProviderWithAddGroup {
 		
 		try {
 			con = this.createClient();
-			String json = this.callWS(con, new StringBuilder().append("/users/").append(URLEncoder.encode(userID, "UTf-8")).append("?$select=").append(URLEncoder.encode(selectAttrs, "UTF-8")).toString() );
+			String json = this.callWS(con, new StringBuilder().append("/users/").append(URLEncoder.encode(userID, java.nio.charset.StandardCharsets.UTF_8)).append("?$select=").append(URLEncoder.encode(selectAttrs, java.nio.charset.StandardCharsets.UTF_8)).toString() );
 			
 			
 			JSONObject root = (JSONObject) new JSONParser().parse(json);
@@ -548,7 +548,7 @@ public class AzureADProvider implements UserStoreProviderWithAddGroup {
 				}
 			}
 			
-			json = this.callWS(con, new StringBuilder().append("/users/").append(URLEncoder.encode(userID, "UTf-8")).append("/memberOf").toString());
+			json = this.callWS(con, new StringBuilder().append("/users/").append(URLEncoder.encode(userID, java.nio.charset.StandardCharsets.UTF_8)).append("/memberOf").toString());
 			
 			root = (JSONObject) new JSONParser().parse(json);
 			
@@ -718,7 +718,7 @@ public class AzureADProvider implements UserStoreProviderWithAddGroup {
 		try {
 			con = this.createClient();
 			email = email.replace("'", "''");
-			String json = this.callWS(con, new StringBuilder().append("/users?$filter=").append(URLEncoder.encode(new StringBuilder().append("mail eq '").append(email).append( "'").toString() , "UTf-8")).toString());
+			String json = this.callWS(con, new StringBuilder().append("/users?$filter=").append(URLEncoder.encode(new StringBuilder().append("mail eq '").append(email).append( "'").toString() , java.nio.charset.StandardCharsets.UTF_8)).toString());
 			
 			JSONObject root = (JSONObject) new JSONParser().parse(json);
 			

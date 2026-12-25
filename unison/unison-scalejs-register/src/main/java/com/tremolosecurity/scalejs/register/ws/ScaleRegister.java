@@ -160,7 +160,7 @@ public class ScaleRegister implements HttpFilter {
 				List<NameValuePair> formparams = new ArrayList<NameValuePair>();
 				formparams.add(new BasicNameValuePair("secret", scaleConfig.getRcSecretKey()));
 				formparams.add(new BasicNameValuePair("response", newUser.getReCaptchaCode()));
-				UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, "UTF-8");
+				UrlEncodedFormEntity entity = new UrlEncodedFormEntity(formparams, java.nio.charset.StandardCharsets.UTF_8);
 
 				
 				httppost.setEntity(entity);

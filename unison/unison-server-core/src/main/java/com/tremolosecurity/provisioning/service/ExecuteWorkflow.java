@@ -64,7 +64,7 @@ public class ExecuteWorkflow extends HttpServlet {
 		
 		String line;
 		StringBuffer json = new StringBuffer();
-		BufferedReader in = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(wfcall.getBytes("UTF-8"))));
+		BufferedReader in = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(wfcall.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
 		while ((line = in.readLine()) != null) {
 			json.append(line).append('\n');
 		}

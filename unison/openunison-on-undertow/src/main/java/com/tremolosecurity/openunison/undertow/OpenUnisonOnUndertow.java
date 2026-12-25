@@ -254,13 +254,13 @@ public class OpenUnisonOnUndertow {
 		JAXBContext jc = JAXBContext.newInstance(TremoloType.class);
 //		Unmarshaller unmarshaller = jc.createUnmarshaller();
 //
-//		TremoloType unisonConfiguration = (TremoloType) unmarshaller.unmarshal(new ByteArrayInputStream(unisonXMLContent.getBytes("UTF-8")));
+//		TremoloType unisonConfiguration = (TremoloType) unmarshaller.unmarshal(new ByteArrayInputStream(unisonXMLContent.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 
 		Unmarshaller unmarshaller = jc.createUnmarshaller();
 
 		JAXBElement<TremoloType> root =
 				unmarshaller.unmarshal(
-						new StreamSource(new ByteArrayInputStream(unisonXMLContent.getBytes("UTF-8"))),
+						new StreamSource(new ByteArrayInputStream(unisonXMLContent.getBytes(java.nio.charset.StandardCharsets.UTF_8))),
 						TremoloType.class);
 
 		TremoloType unisonConfiguration = root.getValue();

@@ -76,7 +76,7 @@ public class TOTPToken implements TokenLoader {
 
 			
 			Gson gson = new Gson();
-			Token token = gson.fromJson(new String(Base64.decode(json.getBytes("UTF-8"))), Token.class);
+			Token token = gson.fromJson(new String(Base64.decode(json.getBytes(java.nio.charset.StandardCharsets.UTF_8))), Token.class);
 			// stored keys use legacy
 			byte[] decrypted = AesTools.decryptFromToken(token,encryptionKey,true);
 			

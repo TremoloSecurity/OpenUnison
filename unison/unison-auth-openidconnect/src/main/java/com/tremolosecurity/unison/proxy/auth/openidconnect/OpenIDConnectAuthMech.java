@@ -367,11 +367,11 @@ public class OpenIDConnectAuthMech implements AuthMechanism {
 			
 			StringBuffer redirToSend = new StringBuffer();
 			redirToSend.append(idpURL)
-						.append("?client_id=").append(URLEncoder.encode(clientid,"UTF-8"))
-						.append("&response_type=").append(URLEncoder.encode(responseType, "UTF-8"))
-						.append("&scope=").append(URLEncoder.encode(scope,"UTF-8"))
-						.append("&redirect_uri=").append(URLEncoder.encode(b.toString(),"UTF-8"))
-						.append("&state=").append(URLEncoder.encode("security_token=","UTF-8")).append(URLEncoder.encode(state, "UTF-8"));
+						.append("?client_id=").append(URLEncoder.encode(clientid,java.nio.charset.StandardCharsets.UTF_8))
+						.append("&response_type=").append(URLEncoder.encode(responseType, java.nio.charset.StandardCharsets.UTF_8))
+						.append("&scope=").append(URLEncoder.encode(scope,java.nio.charset.StandardCharsets.UTF_8))
+						.append("&redirect_uri=").append(URLEncoder.encode(b.toString(),java.nio.charset.StandardCharsets.UTF_8))
+						.append("&state=").append(URLEncoder.encode("security_token=",java.nio.charset.StandardCharsets.UTF_8)).append(URLEncoder.encode(state, java.nio.charset.StandardCharsets.UTF_8));
 			
 			if (codeVerifier != null) {
 				MessageDigest digest;
@@ -418,7 +418,7 @@ public class OpenIDConnectAuthMech implements AuthMechanism {
 						
 		} else {
 			String stateFromURL = request.getParameter("state");
-			stateFromURL = URLDecoder.decode(stateFromURL,"UTF-8");
+			stateFromURL = URLDecoder.decode(stateFromURL,java.nio.charset.StandardCharsets.UTF_8);
 			stateFromURL = stateFromURL.substring(stateFromURL.indexOf('=') + 1);
 			
 			String stateFromSession = (String) request.getSession().getAttribute("UNISON_OPENIDCONNECT_STATE");

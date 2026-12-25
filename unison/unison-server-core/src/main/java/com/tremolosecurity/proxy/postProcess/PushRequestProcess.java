@@ -99,7 +99,7 @@ public  class PushRequestProcess extends PostProcess {
 				proxyToURL.append('&');
 			}
 			
-			proxyToURL.append(p.getName()).append('=').append(URLEncoder.encode(p.getValue(),"UTF-8"));
+			proxyToURL.append(p.getName()).append('=').append(URLEncoder.encode(p.getValue(),java.nio.charset.StandardCharsets.UTF_8));
 		}
 		
 		
@@ -159,7 +159,7 @@ public  class PushRequestProcess extends PostProcess {
 			
 			
 			
-			entity = new UrlEncodedFormEntity(formparams, "UTF-8");
+			entity = new UrlEncodedFormEntity(formparams, java.nio.charset.StandardCharsets.UTF_8);
 		} else {
 		
 			byte[] msgData = (byte[]) req.getAttribute(ProxySys.MSG_BODY);

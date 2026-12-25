@@ -184,10 +184,10 @@ public class KeyCloakInsert implements Insert {
 		try {
 			/*
 			.POST(BodyPublishers.ofString(String.format("client_id=%s&username=%s&password=%s&grant_type=%s",
-                                    		  URLEncoder.encode(this.clientId, "UTF-8"),
-                                    		  URLEncoder.encode(this.user, "UTF-8"),
-                                    		  URLEncoder.encode(this.password, "UTF-8"),
-                                    		  URLEncoder.encode(this.grantType, "UTF-8"), "UTF-8" ) ))
+                                    		  URLEncoder.encode(this.clientId, java.nio.charset.StandardCharsets.UTF_8),
+                                    		  URLEncoder.encode(this.user, java.nio.charset.StandardCharsets.UTF_8),
+                                    		  URLEncoder.encode(this.password, java.nio.charset.StandardCharsets.UTF_8),
+                                    		  URLEncoder.encode(this.grantType, java.nio.charset.StandardCharsets.UTF_8), java.nio.charset.StandardCharsets.UTF_8 ) ))
 			 */
         HttpRequest authTokenRequest = HttpRequest.newBuilder()
                                       .uri(URI.create(String.format("%s/protocol/openid-connect/token", this.authRealm)))
@@ -300,11 +300,7 @@ public class KeyCloakInsert implements Insert {
 			uri = String.format("%s/users/%s", this.userRealm,userPrincipalName);
 		} else {
 			if (search != null) {
-				try {
-					uri = String.format("%s/users?%s=%s", this.userRealm,search.getName(),URLEncoder.encode(search.getValue(), "UTF-8"));
-				} catch (UnsupportedEncodingException e) {
-					throw new LDAPException(LDAPException.resultCodeToString(LDAPException.OPERATIONS_ERROR),LDAPException.OPERATIONS_ERROR,"sould not search keycloak",e);
-				}
+				uri = String.format("%s/users?%s=%s", this.userRealm,search.getName(),URLEncoder.encode(search.getValue(), java.nio.charset.StandardCharsets.UTF_8));
 			} else {
 				uri = String.format("%s/users", this.userRealm);
 			}

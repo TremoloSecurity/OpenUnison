@@ -592,7 +592,7 @@ public class PasswordReset implements AuthMechanism {
 	}
 
 	private void sendEmail(String email,String key) throws Exception {
-		String msgTxt = this.smtpMsg.replaceAll("[$][{]key[}]", URLEncoder.encode(key,"UTF-8"));
+		String msgTxt = this.smtpMsg.replaceAll("[$][{]key[}]", URLEncoder.encode(key,java.nio.charset.StandardCharsets.UTF_8));
 		
 		SmtpMessage msg = new SmtpMessage();
 		msg.to = email;

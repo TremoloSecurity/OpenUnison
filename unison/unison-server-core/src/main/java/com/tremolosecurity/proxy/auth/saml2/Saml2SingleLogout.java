@@ -232,7 +232,7 @@ public class Saml2SingleLogout implements LogoutHandler {
 
 			
 			
-			byte[] bxml = xml.getBytes("UTF-8");
+			byte[] bxml = xml.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
 			ByteArrayOutputStream baos = new ByteArrayOutputStream();
 			
@@ -255,9 +255,9 @@ public class Saml2SingleLogout implements LogoutHandler {
 				query.append("SAMLRequest=");
 			}
 			
-			query.append(URLEncoder.encode(b64,"UTF-8")).append("&RelayState=").append(URLEncoder.encode(Hex.encodeHexString(idBytes),"UTF-8"));
+			query.append(URLEncoder.encode(b64,java.nio.charset.StandardCharsets.UTF_8)).append("&RelayState=").append(URLEncoder.encode(Hex.encodeHexString(idBytes),java.nio.charset.StandardCharsets.UTF_8));
 			
-			query.append("&SigAlg=").append(URLEncoder.encode(xmlAlg,"UTF-8"));
+			query.append("&SigAlg=").append(URLEncoder.encode(xmlAlg,java.nio.charset.StandardCharsets.UTF_8));
 			//http://www.w3.org/2000/09/xmldsig#rsa-sha1
 			
 			java.security.Signature signer = java.security.Signature.getInstance(javaAlg);
@@ -269,9 +269,9 @@ public class Saml2SingleLogout implements LogoutHandler {
 			}
 			
 			signer.initSign(sigKey);
-			signer.update(query.toString().getBytes("UTF-8"));
+			signer.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			String base64Sig = new String(Base64.encodeBase64(signer.sign()));
-			query.append("&Signature=").append(URLEncoder.encode(base64Sig,"UTF-8"));
+			query.append("&Signature=").append(URLEncoder.encode(base64Sig,java.nio.charset.StandardCharsets.UTF_8));
 			
 			
 			

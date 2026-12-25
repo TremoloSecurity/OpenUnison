@@ -644,7 +644,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 				}
 
 				if (clientID != null) {
-					clientID = URLDecoder.decode(clientID, "UTF-8");
+					clientID = URLDecoder.decode(clientID, java.nio.charset.StandardCharsets.UTF_8);
 				}
 
 
@@ -842,7 +842,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 								((ProxyResponse) resp.getServletResponse()).pushHeadersAndCookies(null);
 
 
-								resp.getOutputStream().write(json.getBytes("UTF-8"));
+								resp.getOutputStream().write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 								resp.getOutputStream().flush();
 
 								if (logger.isDebugEnabled()) {
@@ -865,7 +865,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 					String resp = "{\"error\":\"unsupported_grant_type\"}";
 					response.setContentType("application/json");
 					response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-					response.getOutputStream().write(resp.getBytes("UTF-8"));
+					response.getOutputStream().write(resp.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 					return;
 				} else {
 					completeUserLogin(request, response, code, clientID, clientSecret, holder, ac.getAuthInfo(), codeVerifier);
@@ -1297,7 +1297,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 				((ProxyResponse) resp.getServletResponse()).pushHeadersAndCookies(null);
 
 
-				resp.getOutputStream().write(jwtToSend.getBytes("UTF-8"));
+				resp.getOutputStream().write(jwtToSend.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
 
 			}
@@ -1568,7 +1568,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 
 		try {
 			lastMileToken = this.inflate(code);
-			lastMileToken = new String(org.bouncycastle.util.encoders.Base64.encode(lastMileToken.getBytes("UTF-8")));
+			lastMileToken = new String(org.bouncycastle.util.encoders.Base64.encode(lastMileToken.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 		} catch (Exception e) {
 			throw new ServletException("Could not inflate code", e);
 		}
@@ -1746,7 +1746,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 				((ProxyResponse) resp.getServletResponse()).pushHeadersAndCookies(holder);
 
 
-				resp.getOutputStream().write(json.getBytes("UTF-8"));
+				resp.getOutputStream().write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				resp.getOutputStream().flush();
 
 
@@ -1906,12 +1906,12 @@ public class OpenIDConnectIdP implements IdentityProvider {
 	private String encryptToken(String codeTokenKeyName, Gson gson, String data)
 			throws UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException,
 			IllegalBlockSizeException, BadPaddingException, IOException {
-		byte[] bjson = data.getBytes("UTF-8");
+		byte[] bjson = data.getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
 		Token token = AesTools.encryptToToken(bjson,codeTokenKeyName);
 
 
-		byte[] bxml = gson.toJson(token).getBytes("UTF-8");
+		byte[] bxml = gson.toJson(token).getBytes(java.nio.charset.StandardCharsets.UTF_8);
 
 		ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
@@ -2077,7 +2077,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 
 		DeflaterOutputStream compressor = new DeflaterOutputStream(baos, new Deflater(Deflater.BEST_COMPRESSION, true));
 
-		compressor.write(org.bouncycastle.util.encoders.Base64.decode(codeToken.getBytes("UTF-8")));
+		compressor.write(org.bouncycastle.util.encoders.Base64.decode(codeToken.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
 		compressor.flush();
 		compressor.close();
 
@@ -2088,8 +2088,8 @@ public class OpenIDConnectIdP implements IdentityProvider {
 		StringBuffer b = new StringBuffer();
 		b.append(transaction.getRedirectURI())
 				.append("?")
-				.append("code=").append(URLEncoder.encode(b64, "UTF-8"))
-				.append("&state=").append(URLEncoder.encode(transaction.getState(), "UTF-8"));
+				.append("code=").append(URLEncoder.encode(b64, java.nio.charset.StandardCharsets.UTF_8))
+				.append("&state=").append(URLEncoder.encode(transaction.getState(), java.nio.charset.StandardCharsets.UTF_8));
 
 		response.sendRedirect(b.toString());
 
@@ -2545,18 +2545,11 @@ public class OpenIDConnectIdP implements IdentityProvider {
 						if (o instanceof JSONArray) {
 							JSONArray vals = (JSONArray) o;
 							for (Object x : vals) {
-								try {
-									attr.addValue(x.toString().getBytes("UTF-8"));
-								} catch (UnsupportedEncodingException e) {
-									//can't happen
-								}
+									attr.addValue(x.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
 							}
 						} else {
-							try {
-								attr.addValue(o.toString().getBytes("UTF-8"));
-							} catch (UnsupportedEncodingException e) {
-								//can't happen
-							}
+							attr.addValue(o.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 						}
 					}
 				}
@@ -2786,7 +2779,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 
 			DeflaterOutputStream compressor = new DeflaterOutputStream(baos, new Deflater(Deflater.BEST_COMPRESSION, true));
 
-			compressor.write(json.getBytes("UTF-8"));
+			compressor.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			compressor.flush();
 			compressor.close();
 

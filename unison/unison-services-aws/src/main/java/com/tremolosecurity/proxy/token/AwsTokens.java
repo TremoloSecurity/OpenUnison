@@ -155,7 +155,7 @@ public class AwsTokens implements TokenLoader {
 
 
 
-        String base64SamlResp = java.util.Base64.getEncoder().encodeToString(samlResp.getBytes("UTF-8"));
+        String base64SamlResp = java.util.Base64.getEncoder().encodeToString(samlResp.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         
         StsClient stsClient = StsClient.builder().build();
         

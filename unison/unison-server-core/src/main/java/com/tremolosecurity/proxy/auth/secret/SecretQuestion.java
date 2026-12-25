@@ -87,7 +87,7 @@ public class SecretQuestion implements Serializable {
 		tocheck.append(salt).append(userAnswer);
 		MessageDigest md = MessageDigest.getInstance(alg);
 		md.reset();
-		md.update(tocheck.toString().getBytes("UTF-8"));
+		md.update(tocheck.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		byte[] hashed = md.digest();
 		return hashed;
 	}

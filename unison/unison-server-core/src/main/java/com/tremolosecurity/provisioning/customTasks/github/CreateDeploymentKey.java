@@ -172,13 +172,11 @@ public class CreateDeploymentKey implements CustomTask {
 				
 				createWriteableKey(github.getOrgName(),localRepo,github,localLabel,sshPubKey,lTargetName,approvalID,workflow,this.makeWriteable);
 				
-				try {
-		            String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes("UTF-8"));
-		            request.put(privateKeyRequestName, base64PrivKey);
-		            request.put(this.privateKeyRequestNamePT,pem);
-		        } catch (UnsupportedEncodingException e) {
-		            throw new ProvisioningException("Could get key",e);
-		        }
+
+				String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				request.put(privateKeyRequestName, base64PrivKey);
+				request.put(this.privateKeyRequestNamePT,pem);
+
 				
 			} catch (NoSuchAlgorithmException | IOException e) {
 				throw new ProvisioningException(String.format("Could not create deployment key %s in %s/%s", localLabel,github.getOrgName(),localRepo));

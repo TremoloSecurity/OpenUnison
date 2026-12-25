@@ -138,7 +138,7 @@ public class Saml2MetadataLookup {
 		ByteArrayOutputStream baos = new ByteArrayOutputStream();
 		
 		Canonicalizer canon = Canonicalizer.getInstance(Canonicalizer.ALGO_ID_C14N_OMIT_COMMENTS);
-		canon.canonicalize(metadata.getBytes("UTF-8"),baos,true);
+		canon.canonicalize(metadata.getBytes(java.nio.charset.StandardCharsets.UTF_8),baos,true);
 		
 		
 		MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
@@ -154,7 +154,7 @@ public class Saml2MetadataLookup {
 			InitializationService.initialize();
 
 			DocumentBuilder builder = XMLUtils.generateDocumentBuilder();
-			Element root = builder.parse(new InputSource(new ByteArrayInputStream(metadata.getBytes("UTF-8")))).getDocumentElement();
+			Element root = builder.parse(new InputSource(new ByteArrayInputStream(metadata.getBytes(java.nio.charset.StandardCharsets.UTF_8)))).getDocumentElement();
 			EntityDescriptor ed =  (EntityDescriptor) XMLObjectSupport.getUnmarshaller(root).unmarshall(root);
 			IDPSSODescriptor idp = ed.getIDPSSODescriptor("urn:oasis:names:tc:SAML:2.0:protocol");
 			

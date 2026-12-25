@@ -69,11 +69,8 @@ public class User implements Serializable {
 			Attribute attrib = new Attribute(attr.getBaseName());
 			
 			for (ByteArray val : rawVals) {
-				try {
-					attrib.getValues().add(new String(val.getValue(),"UTF-8"));
-				} catch (UnsupportedEncodingException e) {
-					//ignore
-				}
+				attrib.getValues().add(new String(val.getValue(),java.nio.charset.StandardCharsets.UTF_8));
+
 			}
 			
 			
