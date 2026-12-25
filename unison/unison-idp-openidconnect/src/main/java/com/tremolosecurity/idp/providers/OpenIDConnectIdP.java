@@ -1782,9 +1782,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 											  OpenIDConnectTrust trust, String dn, ConfigManager cfgMgr, OpenIDConnectAccessToken access, String nonce, String authChain, JSONObject existingClaims, JSONObject actor,List<String> scopes)
 			throws UnsupportedEncodingException, IOException, ServletException, MalformedURLException {
 
-		if (dn.equalsIgnoreCase("uid=sms,ou=people,o=Tremolo")) {
-			System.out.println("here");
-		}
+
 
 		String sessionID = UUID.randomUUID().toString();
 		String encryptedSessionID = null;
