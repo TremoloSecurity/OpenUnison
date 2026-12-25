@@ -17,6 +17,8 @@ import java.util.HashMap;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
+
+import com.tremolosecurity.util.AesTools;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
@@ -71,16 +73,14 @@ public class TOTPToken implements TokenLoader {
 			
 			
 			
-			SecretKey decryptionKey = GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(encryptionKey);
+
 			
 			Gson gson = new Gson();
 			Token token = gson.fromJson(new String(Base64.decode(json.getBytes("UTF-8"))), Token.class);
-			byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-			IvParameterSpec spec =  new IvParameterSpec(iv);
-		    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.DECRYPT_MODE, decryptionKey,spec);
+			// stored keys use legacy
+			byte[] decrypted = AesTools.decryptFromToken(token,encryptionKey,true);
 			
-			String decryptedJSON = new String(cipher.doFinal(Base64.decode(token.getEncryptedRequest().getBytes("UTF-8"))));
+			String decryptedJSON = new String(decrypted);
 			
 			if (logger.isDebugEnabled()) logger.debug(decryptedJSON);
 			

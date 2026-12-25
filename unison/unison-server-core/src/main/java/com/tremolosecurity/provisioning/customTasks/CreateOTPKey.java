@@ -24,6 +24,7 @@ import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 
+import com.tremolosecurity.util.AesTools;
 import org.apache.commons.net.util.Base64;
 import org.bouncycastle.util.encoders.Base64Encoder;
 
@@ -113,15 +114,8 @@ public class CreateOTPKey implements CustomTask {
 			ByteArrayOutputStream baos = new ByteArrayOutputStream();
 			baos.write(json.getBytes("UTF-8"));
 			
-		    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.ENCRYPT_MODE,sc );
-			
-			byte[] encJson = cipher.doFinal(baos.toByteArray());
-			String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
-			
-			Token token = new Token();
-			token.setEncryptedRequest(base64d);
-			token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
+			Token token = AesTools.encryptToToken(baos.toByteArray(), sc);
+
 			
 			json = gson.toJson(token);
 			attrVal = new String(org.bouncycastle.util.encoders.Base64.encode(json.getBytes("UTF-8")));

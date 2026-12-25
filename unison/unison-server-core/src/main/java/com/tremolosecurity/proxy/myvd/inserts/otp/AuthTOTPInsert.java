@@ -24,6 +24,7 @@ import java.util.Properties;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 
+import com.tremolosecurity.util.AesTools;
 import org.apache.logging.log4j.Logger;
 import org.bouncycastle.util.encoders.Base64;
 
@@ -157,14 +158,8 @@ public class AuthTOTPInsert implements Insert {
 			if (logger.isDebugEnabled()) logger.debug("token json : '" + keyjson + "'");
 			Gson gson = new Gson();
 			Token token = gson.fromJson(new String(Base64.decode(keyjson)), Token.class);
-			byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-			IvParameterSpec spec =  new IvParameterSpec(iv);
-		    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.DECRYPT_MODE, GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(this.encyrptionKey),spec);
-			
-		    
-			byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
-			String totpJson = new String(cipher.doFinal(encBytes));
+
+			String totpJson = new String(AesTools.decryptFromToken(token,this.encyrptionKey,true));
 			if (logger.isDebugEnabled()) logger.debug("totp json : '" + totpJson + "'");
 			TOTPKey totp = gson.fromJson(totpJson, TOTPKey.class);
 			

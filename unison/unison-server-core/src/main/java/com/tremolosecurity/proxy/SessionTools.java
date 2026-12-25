@@ -28,6 +28,7 @@ import com.tremolosecurity.proxy.auth.AuthController;
 import com.tremolosecurity.proxy.auth.AuthInfo;
 import com.tremolosecurity.proxy.util.ProxyConstants;
 import com.tremolosecurity.proxy.util.ProxyTools;
+import com.tremolosecurity.util.AesTools;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -41,6 +42,7 @@ import javax.crypto.*;
 import javax.crypto.spec.IvParameterSpec;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -302,16 +304,8 @@ public class SessionTools {
                                 "UTF-8")));
         Gson gson = new Gson();
         Token token = gson.fromJson(tokenHeader, Token.class);
-        byte[] iv = org.bouncycastle.util.encoders.Base64
-                .decode(token.getIv());
 
-        IvParameterSpec spec = new IvParameterSpec(iv);
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.DECRYPT_MODE, encKey, spec);
-
-        byte[] encBytes = org.bouncycastle.util.encoders.Base64
-                .decode(token.getEncryptedRequest());
-        String requestToken = new String(cipher.doFinal(encBytes));
+        String requestToken = new String(AesTools.decryptFromToken(token,encKey,false));
 
         TremoloHttpSession tsession = sessionMgr.getSessions().get(requestToken);
         return tsession;
@@ -347,17 +341,7 @@ public class SessionTools {
         tsession.setAttribute(OpenUnisonConstants.TREMOLO_SESSION_ID, id);
         tsession.setMaxInactiveInterval(app.getCookieConfig().getTimeout());
 
-        Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-        cipher.init(Cipher.ENCRYPT_MODE, encKey);
-
-        byte[] encSessionKey = cipher.doFinal(id.getBytes("UTF-8"));
-        String base64d = new String(
-                org.bouncycastle.util.encoders.Base64.encode(encSessionKey));
-
-        Token token = new Token();
-        token.setEncryptedRequest(base64d);
-        token.setIv(new String(org.bouncycastle.util.encoders.Base64
-                .encode(cipher.getIV())));
+        Token token = AesTools.encryptToToken(id.getBytes(StandardCharsets.UTF_8),encKey);
 
         Gson gson = new Gson();
 

@@ -23,6 +23,8 @@ import java.util.HashMap;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
+
+import com.tremolosecurity.util.AesTools;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -158,14 +160,8 @@ public class OTPAuth implements AuthMechanism {
 				
 				Gson gson = new Gson();
 				Token token = gson.fromJson(new String(Base64.decode(keyjson)), Token.class);
-				byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-				IvParameterSpec spec =  new IvParameterSpec(iv);
-			    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-				cipher.init(Cipher.DECRYPT_MODE, key,spec);
-				
-			    
-				byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
-				String totpJson = new String(cipher.doFinal(encBytes));
+
+				String totpJson = new String(AesTools.decryptFromToken(token,key,true));
 				
 				TOTPKey totp = gson.fromJson(totpJson, TOTPKey.class);
 				
