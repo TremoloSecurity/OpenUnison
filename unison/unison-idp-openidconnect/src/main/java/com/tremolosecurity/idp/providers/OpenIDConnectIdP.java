@@ -2771,14 +2771,14 @@ public class OpenIDConnectIdP implements IdentityProvider {
 			return null;
 		}
 
-		EncryptedMessage msg = new EncryptedMessage();
+		EncryptedMessage msg = null;
 
 
 		try {
-			Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.ENCRYPT_MODE, key);
-			msg.setMsg(cipher.doFinal(id.getBytes("UTF-8")));
-			msg.setIv(cipher.getIV());
+
+
+			msg = AesTools.encryptToEM(id.getBytes(StandardCharsets.UTF_8),key);
+
 			Gson gson = new Gson();
 			String json = gson.toJson(msg);
 

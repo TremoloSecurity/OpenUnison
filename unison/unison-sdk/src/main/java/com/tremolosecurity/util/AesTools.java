@@ -17,6 +17,7 @@
 package com.tremolosecurity.util;
 
 import com.tremolosecurity.json.Token;
+import com.tremolosecurity.provisioning.util.EncryptedMessage;
 import com.tremolosecurity.server.GlobalEntries;
 import org.apache.log4j.Logger;
 
@@ -88,5 +89,71 @@ public class AesTools {
             return null;
         }
         return decryptFromToken(token,encryptionKey,allowLegacy);
+    }
+
+
+
+
+
+
+
+
+    public static EncryptedMessage encryptToEM(byte[] source, SecretKey encryptionKey) throws NoSuchPaddingException, NoSuchAlgorithmException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");;
+        cipher.init(Cipher.ENCRYPT_MODE, encryptionKey);
+
+        byte[] encJson = cipher.doFinal(source);
+
+
+
+        EncryptedMessage message = new EncryptedMessage();
+        message.setMsg(encJson);
+        message.setIv(cipher.getIV());
+
+        return message;
+    }
+
+    public static EncryptedMessage encryptToEM(byte[] source,String keyName) throws NoSuchPaddingException, NoSuchAlgorithmException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException {
+        SecretKey encryptionKey = GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(keyName);
+        if (encryptionKey == null) {
+            logger.warn(String.format("Key %s not found", keyName));
+            return null;
+        }
+
+        return encryptToEM(source,encryptionKey);
+    }
+
+    public static byte[] decryptFromEM(EncryptedMessage message,SecretKey decryptionKey,boolean allowLegacy) throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        byte[] iv = message.getIv();
+        byte[] encryptedBytes = message.getMsg();
+
+
+        AlgorithmParameterSpec spec = new GCMParameterSpec(128,iv);
+        try {
+            cipher.init(Cipher.DECRYPT_MODE, decryptionKey,spec);
+            return cipher.doFinal(encryptedBytes);
+        } catch (InvalidAlgorithmParameterException | InvalidKeyException | IllegalBlockSizeException |
+                 BadPaddingException e) {
+            if (allowLegacy) {
+                logger.warn(String.format("Decryption failed: %s, attempting legacy decryption", e.getMessage()),e);
+                cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+                spec = new IvParameterSpec(iv);
+                cipher.init(Cipher.DECRYPT_MODE, decryptionKey,spec);
+
+                return cipher.doFinal(encryptedBytes);
+            } else {
+                throw e;
+            }
+        }
+    }
+
+    public static byte[] decryptFromEM(EncryptedMessage message,String keyName,boolean allowLegacy) throws NoSuchPaddingException, NoSuchAlgorithmException, InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException, InvalidKeyException {
+        SecretKey encryptionKey = GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(keyName);
+        if (encryptionKey == null) {
+            logger.warn(String.format("Key %s not found", keyName));
+            return null;
+        }
+        return decryptFromEM(message,encryptionKey,allowLegacy);
     }
 }

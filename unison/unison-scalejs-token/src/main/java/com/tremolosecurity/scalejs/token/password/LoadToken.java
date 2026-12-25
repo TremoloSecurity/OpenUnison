@@ -20,6 +20,8 @@ import java.util.HashMap;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
+
+import com.tremolosecurity.util.AesTools;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
@@ -72,13 +74,7 @@ public class LoadToken implements TokenLoader {
 			
 			Gson gson = new Gson();
 			EncryptedMessage em = gson.fromJson(json, EncryptedMessage.class);
-			SecretKey key = GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(this.encryptionKey);
-			Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			IvParameterSpec spec =  new IvParameterSpec(em.getIv());
-			cipher.init(Cipher.DECRYPT_MODE, key,spec);
-			
-			byte[] bytes = cipher.doFinal(em.getMsg());
-			String password = new String(bytes);
+			String password = new String(AesTools.decryptFromEM(em,this.encryptionKey,true));
 			token.put("Temporary Password", password);
 		} else {
 			token.put("Temporary Password", "No password found");

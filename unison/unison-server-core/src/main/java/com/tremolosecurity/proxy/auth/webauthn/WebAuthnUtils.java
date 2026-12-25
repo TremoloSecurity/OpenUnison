@@ -30,6 +30,7 @@ import javax.crypto.*;
 import javax.crypto.spec.IvParameterSpec;
 
 import com.tremolosecurity.provisioning.core.ProvisioningException;
+import com.tremolosecurity.util.AesTools;
 import com.tremolosecurity.util.JsonTools;
 import jakarta.servlet.ServletException;
 
@@ -57,7 +58,7 @@ public class WebAuthnUtils {
 	static Gson gson = new Gson();
 
 	public static String encryptServerProperties(ServerPropertyHolder spHolder,String keyName) throws ProvisioningException, IOException {
-		EncryptedMessage msg = new EncryptedMessage();
+
 
 		SecretKey key = GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(keyName);
 		if (key == null) {
@@ -68,18 +69,15 @@ public class WebAuthnUtils {
 		String srcjson = JsonTools.writeObjectToJson(spHolder);
 
 		byte[] encoded = srcjson.getBytes("UTF-8");
+        EncryptedMessage msg = null;
+        try {
+            msg = AesTools.encryptToEM(encoded,key);
+        } catch (NoSuchAlgorithmException | BadPaddingException | InvalidKeyException |IllegalBlockSizeException | NoSuchPaddingException e) {
+            throw new ProvisioningException("Could not encrypt server properties", e);
+        }
 
-		try {
-			Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.ENCRYPT_MODE, key);
-			msg.setMsg(cipher.doFinal(encoded));
-			msg.setIv(cipher.getIV());
-		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException |
-				 IllegalBlockSizeException | BadPaddingException e) {
-			throw new ProvisioningException("Could not encrypt serverProperty",e);
-		}
 
-		Gson gson = new Gson();
+        Gson gson = new Gson();
 		String json = gson.toJson(msg);
 
 		ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -103,17 +101,12 @@ public class WebAuthnUtils {
 			throw new ProvisioningException("Queue message encryption key not found");
 		}
 
-		IvParameterSpec spec =  new IvParameterSpec(msg.getIv());
-		Cipher cipher;
+
 		try {
-			cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.DECRYPT_MODE, key,spec);
-
-
-			byte[] bytes = cipher.doFinal(msg.getMsg());
-
-
+			byte[] bytes = AesTools.decryptFromEM(msg,key,true);
 			return (ServerPropertyHolder) JsonTools.readObjectFromJson(new String(bytes,"UTF-8"));
+
+
 		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException |
 				 InvalidAlgorithmParameterException | IllegalBlockSizeException | BadPaddingException |
 				 UnsupportedEncodingException e) {
@@ -136,20 +129,14 @@ public class WebAuthnUtils {
 		byte[] jsonSerialized = webAuthnUserData.serialize();
 		
 		
-		EncryptedMessage msg = new EncryptedMessage();
+
 		
 		SecretKey key = GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(encryptionKeyName);
 		if (key == null) {
 			throw new Exception("User data message encryption key not found");
 		}
-		
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-		cipher.init(Cipher.ENCRYPT_MODE, key);
-		msg.setMsg(cipher.doFinal(jsonSerialized));
-		msg.setIv(cipher.getIV());
-		
-		
-		
+
+		EncryptedMessage msg = AesTools.encryptToEM(jsonSerialized,key);
 		baos = new ByteArrayOutputStream();
 		
 		DeflaterOutputStream compressor  = new DeflaterOutputStream(baos,new Deflater(Deflater.BEST_COMPRESSION,true));
@@ -211,14 +198,7 @@ public class WebAuthnUtils {
 				}
 				
 				EncryptedMessage msg = gson.fromJson(encryptedAuth, EncryptedMessage.class);
-				IvParameterSpec spec =  new IvParameterSpec(msg.getIv());
-			    Cipher cipher;
-			    
-			    cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-				cipher.init(Cipher.DECRYPT_MODE, key,spec);
-				
-				
-				byte[] bytes = cipher.doFinal(msg.getMsg());
+				byte[] bytes = AesTools.decryptFromEM(msg,key,true);
 				
 				String jsonStr = new String(bytes);
 				

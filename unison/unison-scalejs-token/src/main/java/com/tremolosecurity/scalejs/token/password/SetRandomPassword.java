@@ -17,6 +17,7 @@ package com.tremolosecurity.scalejs.token.password;
 
 import java.io.UnsupportedEncodingException;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
@@ -34,6 +35,7 @@ import com.tremolosecurity.provisioning.util.CustomTask;
 import com.tremolosecurity.provisioning.util.EncryptedMessage;
 import com.tremolosecurity.saml.Attribute;
 
+import com.tremolosecurity.util.AesTools;
 import net.sourceforge.myvd.util.PBKDF2;
 
 public class SetRandomPassword implements CustomTask {
@@ -74,14 +76,12 @@ public class SetRandomPassword implements CustomTask {
 			throw new ProvisioningException("Encryption key not found");
 		}
 		
-		EncryptedMessage msg = new EncryptedMessage();
+
 		
 		
 		try {
-			Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.ENCRYPT_MODE, key);
-			msg.setMsg(cipher.doFinal(password.getBytes("UTF-8")));
-			msg.setIv(cipher.getIV());
+			EncryptedMessage msg = AesTools.encryptToEM(password.getBytes(StandardCharsets.UTF_8),key);
+
 			Gson gson = new Gson();
 			String json = gson.toJson(msg);
 			user.setPassword(password);

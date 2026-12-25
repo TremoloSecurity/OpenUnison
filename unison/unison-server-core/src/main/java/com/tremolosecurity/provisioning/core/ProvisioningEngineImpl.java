@@ -1908,12 +1908,8 @@ public class ProvisioningEngineImpl implements ProvisioningEngine {
 			String json = JsonTools.writeObjectToJson(o);
 			
 			byte[] encoded = json.getBytes("UTF-8");
-			EncryptedMessage msg = new EncryptedMessage();
+			EncryptedMessage msg = AesTools.encryptToEM(encoded, key);
 			
-			Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.ENCRYPT_MODE, key);
-			msg.setMsg(cipher.doFinal(encoded));
-			msg.setIv(cipher.getIV());
 			return msg;
 		} catch (IOException | NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | BadPaddingException e) {
 			throw new ProvisioningException("Could not encrypt message",e);
@@ -1931,11 +1927,7 @@ public class ProvisioningEngineImpl implements ProvisioningEngine {
 		IvParameterSpec spec =  new IvParameterSpec(msg.getIv());
 	    Cipher cipher;
 		try {
-			cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.DECRYPT_MODE, key,spec);
-			
-			
-			byte[] bytes = cipher.doFinal(msg.getMsg());
+			byte[] bytes = AesTools.decryptFromEM(msg,key,true);
 			
 			
 			return JsonTools.readObjectFromJson(new String(bytes,"UTF-8"));

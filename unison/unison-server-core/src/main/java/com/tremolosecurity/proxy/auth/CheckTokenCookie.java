@@ -23,6 +23,7 @@ import com.tremolosecurity.proxy.auth.util.AuthStep;
 import com.tremolosecurity.proxy.util.ProxyConstants;
 import com.tremolosecurity.saml.Attribute;
 import com.tremolosecurity.server.GlobalEntries;
+import com.tremolosecurity.util.AesTools;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -39,6 +40,7 @@ import javax.crypto.spec.IvParameterSpec;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
@@ -152,13 +154,9 @@ public class CheckTokenCookie implements AuthMechanism {
 
 
                     EncryptedMessage em = gson.fromJson(new String(bos.toByteArray()), EncryptedMessage.class);
-                    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
 
-                    byte[] iv = em.getIv();
-                    IvParameterSpec spec = new IvParameterSpec(iv);
-                    cipher.init(Cipher.DECRYPT_MODE, key,spec);
-                    byte[] decBytes = em.getMsg();
-                    String idFromCookie = new String(cipher.doFinal(decBytes));
+                    byte[] decBytes = AesTools.decryptFromEM(em,key,false);
+                    String idFromCookie = new String(decBytes, StandardCharsets.UTF_8);
 
 
                     as.setExecuted(true);

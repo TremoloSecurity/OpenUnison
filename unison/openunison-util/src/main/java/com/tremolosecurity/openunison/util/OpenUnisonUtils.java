@@ -61,6 +61,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
+import com.tremolosecurity.util.AesTools;
 import com.tremolosecurity.util.XMLUtils;
 import jakarta.servlet.ServletException;
 import jakarta.xml.bind.JAXBContext;
@@ -318,17 +319,12 @@ public class OpenUnisonUtils {
 			Gson gson = new Gson();
 			Token token = gson.fromJson(json, Token.class);
 			
-			byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-			
-			
-		    IvParameterSpec spec =  new IvParameterSpec(iv);
-		    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.DECRYPT_MODE, ks.getKey(ttRead.getProvisioning().getApprovalDB().getEncryptionKey(), ttRead.getKeyStorePassword().toCharArray()),spec);
+
 		    
-			byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
+			byte[] encBytes = AesTools.decryptFromToken(token,(SecretKey)ks.getKey(ttRead.getProvisioning().getApprovalDB().getEncryptionKey(), ttRead.getKeyStorePassword().toCharArray()),true);
 			
 			
-			String jsonDecr = new String(cipher.doFinal(encBytes));
+			String jsonDecr = new String(encBytes);
 			
 			//logger.info(jsonDecr);
 			
