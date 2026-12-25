@@ -1,5 +1,9 @@
 package com.duosecurity.duoweb;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+
 public class Base64 {
 
 	/*  ******** P U B L I C F I E L D S ******** */
@@ -50,6 +54,12 @@ public class Base64 {
 	/** The equals sign (=) as a byte. */
 	private final static byte EQUALS_SIGN = (byte) '=';
 
+	private static final java.util.Base64.Encoder MIME_ENCODER =
+			java.util.Base64.getMimeEncoder(MAX_LINE_LENGTH, new byte[] { '\n' });
+	private static final String STANDARD_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+	private static final String URL_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+	private static final String ORDERED_ALPHABET = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+
 	/** The new line character (\n) as a byte. */
 	private final static byte NEW_LINE = (byte) '\n';
 
@@ -62,26 +72,6 @@ public class Base64 {
 													// encoding
 
 	/*  ******** S T A N D A R D B A S E 6 4 A L P H A B E T ******** */
-
-	/** The 64 valid Base64 values. */
-	/*
-	 * Host platform me be something funny like EBCDIC, so we hardcode these
-	 * values.
-	 */
-	private final static byte[] _STANDARD_ALPHABET = { (byte) 'A', (byte) 'B',
-			(byte) 'C', (byte) 'D', (byte) 'E', (byte) 'F', (byte) 'G',
-			(byte) 'H', (byte) 'I', (byte) 'J', (byte) 'K', (byte) 'L',
-			(byte) 'M', (byte) 'N', (byte) 'O', (byte) 'P', (byte) 'Q',
-			(byte) 'R', (byte) 'S', (byte) 'T', (byte) 'U', (byte) 'V',
-			(byte) 'W', (byte) 'X', (byte) 'Y', (byte) 'Z', (byte) 'a',
-			(byte) 'b', (byte) 'c', (byte) 'd', (byte) 'e', (byte) 'f',
-			(byte) 'g', (byte) 'h', (byte) 'i', (byte) 'j', (byte) 'k',
-			(byte) 'l', (byte) 'm', (byte) 'n', (byte) 'o', (byte) 'p',
-			(byte) 'q', (byte) 'r', (byte) 's', (byte) 't', (byte) 'u',
-			(byte) 'v', (byte) 'w', (byte) 'x', (byte) 'y', (byte) 'z',
-			(byte) '0', (byte) '1', (byte) '2', (byte) '3', (byte) '4',
-			(byte) '5', (byte) '6', (byte) '7', (byte) '8', (byte) '9',
-			(byte) '+', (byte) '/' };
 
 	/**
 	 * Translates a Base64 value to either its 6-bit reconstruction value or a
@@ -144,20 +134,6 @@ public class Base64 {
 	 * /rfcs/rfc3548.html</a>. Notice that the last two bytes become "hyphen"
 	 * and "underscore" instead of "plus" and "slash."
 	 */
-	private final static byte[] _URL_SAFE_ALPHABET = { (byte) 'A', (byte) 'B',
-			(byte) 'C', (byte) 'D', (byte) 'E', (byte) 'F', (byte) 'G',
-			(byte) 'H', (byte) 'I', (byte) 'J', (byte) 'K', (byte) 'L',
-			(byte) 'M', (byte) 'N', (byte) 'O', (byte) 'P', (byte) 'Q',
-			(byte) 'R', (byte) 'S', (byte) 'T', (byte) 'U', (byte) 'V',
-			(byte) 'W', (byte) 'X', (byte) 'Y', (byte) 'Z', (byte) 'a',
-			(byte) 'b', (byte) 'c', (byte) 'd', (byte) 'e', (byte) 'f',
-			(byte) 'g', (byte) 'h', (byte) 'i', (byte) 'j', (byte) 'k',
-			(byte) 'l', (byte) 'm', (byte) 'n', (byte) 'o', (byte) 'p',
-			(byte) 'q', (byte) 'r', (byte) 's', (byte) 't', (byte) 'u',
-			(byte) 'v', (byte) 'w', (byte) 'x', (byte) 'y', (byte) 'z',
-			(byte) '0', (byte) '1', (byte) '2', (byte) '3', (byte) '4',
-			(byte) '5', (byte) '6', (byte) '7', (byte) '8', (byte) '9',
-			(byte) '-', (byte) '_' };
 
 	/**
 	 * Used in decoding URL- and Filename-safe dialects of Base64.
@@ -222,20 +198,6 @@ public class Base64 {
 	 * href="http://www.faqs.org/qa/rfcc-1940.html">http://
 	 * www.faqs.org/qa/rfcc-1940.html</a>.
 	 */
-	private final static byte[] _ORDERED_ALPHABET = { (byte) '-', (byte) '0',
-			(byte) '1', (byte) '2', (byte) '3', (byte) '4', (byte) '5',
-			(byte) '6', (byte) '7', (byte) '8', (byte) '9', (byte) 'A',
-			(byte) 'B', (byte) 'C', (byte) 'D', (byte) 'E', (byte) 'F',
-			(byte) 'G', (byte) 'H', (byte) 'I', (byte) 'J', (byte) 'K',
-			(byte) 'L', (byte) 'M', (byte) 'N', (byte) 'O', (byte) 'P',
-			(byte) 'Q', (byte) 'R', (byte) 'S', (byte) 'T', (byte) 'U',
-			(byte) 'V', (byte) 'W', (byte) 'X', (byte) 'Y', (byte) 'Z',
-			(byte) '_', (byte) 'a', (byte) 'b', (byte) 'c', (byte) 'd',
-			(byte) 'e', (byte) 'f', (byte) 'g', (byte) 'h', (byte) 'i',
-			(byte) 'j', (byte) 'k', (byte) 'l', (byte) 'm', (byte) 'n',
-			(byte) 'o', (byte) 'p', (byte) 'q', (byte) 'r', (byte) 's',
-			(byte) 't', (byte) 'u', (byte) 'v', (byte) 'w', (byte) 'x',
-			(byte) 'y', (byte) 'z' };
 
 	/**
 	 * Used in decoding the "ordered" dialect of Base64.
@@ -294,21 +256,26 @@ public class Base64 {
 
 	/*  ******** D E T E R M I N E W H I C H A L H A B E T ******** */
 
-	/**
-	 * Returns one of the _SOMETHING_ALPHABET byte arrays depending on the
-	 * options specified. It's possible, though silly, to specify ORDERED
-	 * <b>and</b> URLSAFE in which case one of them will be picked, though there
-	 * is no guarantee as to which one will be picked.
-	 */
-	private final static byte[] getAlphabet(int options) {
-		if ((options & URL_SAFE) == URL_SAFE) {
-			return _URL_SAFE_ALPHABET;
-		} else if ((options & ORDERED) == ORDERED) {
-			return _ORDERED_ALPHABET;
-		} else {
-			return _STANDARD_ALPHABET;
+	private static java.util.Base64.Encoder getEncoder(int options) {
+		return (options & URL_SAFE) != 0 ? java.util.Base64.getUrlEncoder() : java.util.Base64.getEncoder();
+	}
+
+	private static java.util.Base64.Decoder getDecoder(int options) {
+		return (options & URL_SAFE) != 0 ? java.util.Base64.getUrlDecoder() : java.util.Base64.getDecoder();
+	}
+
+	private static boolean usesOrderedAlphabet(int options) {
+		return (options & (ORDERED | URL_SAFE)) == ORDERED;
+	}
+
+	private static void translateAlphabet(byte[] data, String from, String to) {
+		for (int i = 0; i < data.length; i++) {
+			int index = from.indexOf(data[i]);
+			if (index >= 0) {
+				data[i] = (byte) to.charAt(index);
+			}
 		}
-	} // end getAlphabet
+	}
 
 	/**
 	 * Returns one of the _SOMETHING_DECODABET byte arrays depending on the
@@ -349,89 +316,14 @@ public class Base64 {
 	 * @return four byte array in Base64 notation.
 	 * @since 1.5.1
 	 */
-	private static byte[] encode3to4(byte[] b4, byte[] threeBytes,
-			int numSigBytes, int options) {
-		encode3to4(threeBytes, 0, numSigBytes, b4, 0, options);
+	private static byte[] encode3to4(byte[] b4, byte[] threeBytes, int numSigBytes, int options) {
+		byte[] source = numSigBytes == threeBytes.length ? threeBytes : Arrays.copyOf(threeBytes, numSigBytes);
+		getEncoder(options).encode(source, b4);
+		if (usesOrderedAlphabet(options)) {
+			translateAlphabet(b4, STANDARD_ALPHABET, ORDERED_ALPHABET);
+		}
 		return b4;
-	} // end encode3to4
-
-	/**
-	 * <p>
-	 * Encodes up to three bytes of the array <var>source</var> and writes the
-	 * resulting four Base64 bytes to <var>destination</var>. The source and
-	 * destination arrays can be manipulated anywhere along their length by
-	 * specifying <var>srcOffset</var> and <var>destOffset</var>. This method
-	 * does not check to make sure your arrays are large enough to accomodate
-	 * <var>srcOffset</var> + 3 for the <var>source</var> array or
-	 * <var>destOffset</var> + 4 for the <var>destination</var> array. The
-	 * actual number of significant bytes in your array is given by
-	 * <var>numSigBytes</var>.
-	 * </p>
-	 * <p>
-	 * This is the lowest level of the encoding methods with all possible
-	 * parameters.
-	 * </p>
-	 * 
-	 * @param source
-	 *            the array to convert
-	 * @param srcOffset
-	 *            the index where conversion begins
-	 * @param numSigBytes
-	 *            the number of significant bytes in your array
-	 * @param destination
-	 *            the array to hold the conversion
-	 * @param destOffset
-	 *            the index where output will be put
-	 * @return the <var>destination</var> array
-	 * @since 1.3
-	 */
-	private static byte[] encode3to4(byte[] source, int srcOffset,
-			int numSigBytes, byte[] destination, int destOffset, int options) {
-
-		byte[] ALPHABET = getAlphabet(options);
-
-		// 1 2 3
-		// 01234567890123456789012345678901 Bit position
-		// --------000000001111111122222222 Array position from threeBytes
-		// --------| || || || | Six bit groups to index ALPHABET
-		// >>18 >>12 >> 6 >> 0 Right shift necessary
-		// 0x3f 0x3f 0x3f Additional AND
-
-		// Create buffer with zero-padding if there are only one or two
-		// significant bytes passed in the array.
-		// We have to shift left 24 in order to flush out the 1's that appear
-		// when Java treats a value as negative that is cast from a byte to an
-		// int.
-		int inBuff = (numSigBytes > 0 ? ((source[srcOffset] << 24) >>> 8) : 0)
-				| (numSigBytes > 1 ? ((source[srcOffset + 1] << 24) >>> 16) : 0)
-				| (numSigBytes > 2 ? ((source[srcOffset + 2] << 24) >>> 24) : 0);
-
-		switch (numSigBytes) {
-		case 3:
-			destination[destOffset] = ALPHABET[(inBuff >>> 18)];
-			destination[destOffset + 1] = ALPHABET[(inBuff >>> 12) & 0x3f];
-			destination[destOffset + 2] = ALPHABET[(inBuff >>> 6) & 0x3f];
-			destination[destOffset + 3] = ALPHABET[(inBuff) & 0x3f];
-			return destination;
-
-		case 2:
-			destination[destOffset] = ALPHABET[(inBuff >>> 18)];
-			destination[destOffset + 1] = ALPHABET[(inBuff >>> 12) & 0x3f];
-			destination[destOffset + 2] = ALPHABET[(inBuff >>> 6) & 0x3f];
-			destination[destOffset + 3] = EQUALS_SIGN;
-			return destination;
-
-		case 1:
-			destination[destOffset] = ALPHABET[(inBuff >>> 18)];
-			destination[destOffset + 1] = ALPHABET[(inBuff >>> 12) & 0x3f];
-			destination[destOffset + 2] = EQUALS_SIGN;
-			destination[destOffset + 3] = EQUALS_SIGN;
-			return destination;
-
-		default:
-			return destination;
-		} // end switch
-	} // end encode3to4
+	}
 
 	/**
 	 * Performs Base64 encoding on the <code>raw</code> ByteBuffer, writing it
@@ -447,15 +339,8 @@ public class Base64 {
 	 */
 	public static void encode(java.nio.ByteBuffer raw,
 			java.nio.ByteBuffer encoded) {
-		byte[] raw3 = new byte[3];
-		byte[] enc4 = new byte[4];
-
-		while (raw.hasRemaining()) {
-			int rem = Math.min(3, raw.remaining());
-			raw.get(raw3, 0, rem);
-			Base64.encode3to4(enc4, raw3, rem, Base64.NO_OPTIONS);
-			encoded.put(enc4);
-		} // end input remaining
+		encoded.put(java.util.Base64.getEncoder().encode(raw.duplicate()));
+		raw.position(raw.limit());
 	}
 
 	/**
@@ -472,17 +357,8 @@ public class Base64 {
 	 */
 	public static void encode(java.nio.ByteBuffer raw,
 			java.nio.CharBuffer encoded) {
-		byte[] raw3 = new byte[3];
-		byte[] enc4 = new byte[4];
-
-		while (raw.hasRemaining()) {
-			int rem = Math.min(3, raw.remaining());
-			raw.get(raw3, 0, rem);
-			Base64.encode3to4(enc4, raw3, rem, Base64.NO_OPTIONS);
-			for (int i = 0; i < 4; i++) {
-				encoded.put((char) (enc4[i] & 0xFF));
-			}
-		} // end input remaining
+		encoded.put(StandardCharsets.US_ASCII.decode(java.util.Base64.getEncoder().encode(raw.duplicate())));
+		raw.position(raw.limit());
 	}
 
 	/**
@@ -848,217 +724,45 @@ public class Base64 {
 									off, len, source.length));
 		} // end if: off < 0
 
-		// Compress?
+		byte[] data;
 		if ((options & GZIP) != 0) {
-			java.io.ByteArrayOutputStream baos = null;
-			java.util.zip.GZIPOutputStream gzos = null;
-			Base64.OutputStream b64os = null;
-
-			try {
-				// GZip -> Base64 -> ByteArray
-				baos = new java.io.ByteArrayOutputStream();
-				b64os = new Base64.OutputStream(baos, ENCODE | options);
-				gzos = new java.util.zip.GZIPOutputStream(b64os);
-
-				gzos.write(source, off, len);
-				gzos.close();
-			} // end try
-			catch (java.io.IOException e) {
-				// Catch it and then throw it immediately so that
-				// the finally{} block is called for cleanup.
-				throw e;
-			} // end catch
-			finally {
-				try {
-					gzos.close();
-				} catch (Exception e) {
-				}
-				try {
-					b64os.close();
-				} catch (Exception e) {
-				}
-				try {
-					baos.close();
-				} catch (Exception e) {
-				}
-			} // end finally
-
-			return baos.toByteArray();
-		} // end if: compress
-
-		// Else, don't compress. Better not to use streams at all then.
-		else {
-			boolean breakLines = (options & DO_BREAK_LINES) != 0;
-
-			// int len43 = len * 4 / 3;
-			// byte[] outBuff = new byte[ ( len43 ) // Main 4:3
-			// + ( (len % 3) > 0 ? 4 : 0 ) // Account for padding
-			// + (breakLines ? ( len43 / MAX_LINE_LENGTH ) : 0) ]; // New lines
-			// Try to determine more precisely how big the array needs to be.
-			// If we get it right, we don't have to do an array copy, and
-			// we save a bunch of memory.
-			int encLen = (len / 3) * 4 + (len % 3 > 0 ? 4 : 0); // Bytes needed
-																// for actual
-																// encoding
-			if (breakLines) {
-				encLen += encLen / MAX_LINE_LENGTH; // Plus extra newline
-													// characters
+			var compressed = new java.io.ByteArrayOutputStream();
+			try (var gzip = new java.util.zip.GZIPOutputStream(compressed)) {
+				gzip.write(source, off, len);
 			}
-			byte[] outBuff = new byte[encLen];
+			data = compressed.toByteArray();
+		} else {
+			data = off == 0 && len == source.length ? source : Arrays.copyOfRange(source, off, off + len);
+		}
 
-			int d = 0;
-			int e = 0;
-			int len2 = len - 2;
-			int lineLength = 0;
-			for (; d < len2; d += 3, e += 4) {
-				encode3to4(source, d + off, 3, outBuff, e, options);
-
-				lineLength += 4;
-				if (breakLines && lineLength >= MAX_LINE_LENGTH) {
-					outBuff[e + 4] = NEW_LINE;
-					e++;
-					lineLength = 0;
-				} // end if: end of line
-			} // en dfor: each piece of array
-
-			if (d < len) {
-				encode3to4(source, d + off, len - d, outBuff, e, options);
-				e += 4;
-			} // end if: some padding needed
-
-			// Only resize array if we didn't guess it right.
-			if (e <= outBuff.length - 1) {
-				// If breaking lines and the last byte falls right at
-				// the line length (76 bytes per line), there will be
-				// one extra byte, and the array will need to be resized.
-				// Not too bad of an estimate on array size, I'd say.
-				byte[] finalOut = new byte[e];
-				System.arraycopy(outBuff, 0, finalOut, 0, e);
-				// System.err.println("Having to resize array from " +
-				// outBuff.length + " to " + e );
-				return finalOut;
-			} else {
-				// System.err.println("No need to resize array.");
-				return outBuff;
-			}
-
-		} // end else: don't compress
-
+		boolean breakLines = (options & DO_BREAK_LINES) != 0;
+		byte[] encoded = (breakLines ? MIME_ENCODER : getEncoder(options)).encode(data);
+		if (usesOrderedAlphabet(options)) {
+			translateAlphabet(encoded, STANDARD_ALPHABET, ORDERED_ALPHABET);
+		} else if (breakLines && (options & URL_SAFE) != 0) {
+			translateAlphabet(encoded, STANDARD_ALPHABET, URL_ALPHABET);
+		}
+		// The legacy encoder ends a complete line with LF even when it is the last line.
+		int bytesPerLine = MAX_LINE_LENGTH / 4 * 3;
+		if (breakLines && data.length > 0 && data.length % bytesPerLine == 0) {
+			encoded = Arrays.copyOf(encoded, encoded.length + 1);
+			encoded[encoded.length - 1] = NEW_LINE;
+		}
+		return encoded;
 	} // end encodeBytesToBytes
 
 	/*  ******** D E C O D I N G M E T H O D S ******** */
 
-	/**
-	 * Decodes four bytes from array <var>source</var> and writes the resulting
-	 * bytes (up to three of them) to <var>destination</var>. The source and
-	 * destination arrays can be manipulated anywhere along their length by
-	 * specifying <var>srcOffset</var> and <var>destOffset</var>. This method
-	 * does not check to make sure your arrays are large enough to accomodate
-	 * <var>srcOffset</var> + 4 for the <var>source</var> array or
-	 * <var>destOffset</var> + 3 for the <var>destination</var> array. This
-	 * method returns the actual number of bytes that were converted from the
-	 * Base64 encoding.
-	 * <p>
-	 * This is the lowest level of the decoding methods with all possible
-	 * parameters.
-	 * </p>
-	 * 
-	 * 
-	 * @param source
-	 *            the array to convert
-	 * @param srcOffset
-	 *            the index where conversion begins
-	 * @param destination
-	 *            the array to hold the conversion
-	 * @param destOffset
-	 *            the index where output will be put
-	 * @param options
-	 *            alphabet type is pulled from this (standard, url-safe,
-	 *            ordered)
-	 * @return the number of decoded bytes converted
-	 * @throws NullPointerException
-	 *             if source or destination arrays are null
-	 * @throws IllegalArgumentException
-	 *             if srcOffset or destOffset are invalid or there is not enough
-	 *             room in the array.
-	 * @since 1.3
-	 */
-	private static int decode4to3(byte[] source, int srcOffset,
-			byte[] destination, int destOffset, int options) {
-
-		// Lots of error checking and exception throwing
-		if (source == null) {
-			throw new NullPointerException("Source array was null.");
-		} // end if
-		if (destination == null) {
-			throw new NullPointerException("Destination array was null.");
-		} // end if
-		if (srcOffset < 0 || srcOffset + 3 >= source.length) {
-			throw new IllegalArgumentException(
-					String
-							.format(
-									"Source array with length %d cannot have offset of %d and still process four bytes.",
-									source.length, srcOffset));
-		} // end if
-		if (destOffset < 0 || destOffset + 2 >= destination.length) {
-			throw new IllegalArgumentException(
-					String
-							.format(
-									"Destination array with length %d cannot have offset of %d and still store three bytes.",
-									destination.length, destOffset));
-		} // end if
-
-		byte[] DECODABET = getDecodabet(options);
-
-		// Example: Dk==
-		if (source[srcOffset + 2] == EQUALS_SIGN) {
-			// Two ways to do the same thing. Don't know which way I like best.
-			// int outBuff = ( ( DECODABET[ source[ srcOffset ] ] << 24 ) >>> 6
-			// )
-			// | ( ( DECODABET[ source[ srcOffset + 1] ] << 24 ) >>> 12 );
-			int outBuff = ((DECODABET[source[srcOffset]] & 0xFF) << 18)
-					| ((DECODABET[source[srcOffset + 1]] & 0xFF) << 12);
-
-			destination[destOffset] = (byte) (outBuff >>> 16);
-			return 1;
+	private static int decodeQuartet(byte[] source, byte[] destination, int options) throws IOException {
+		if (usesOrderedAlphabet(options)) {
+			translateAlphabet(source, ORDERED_ALPHABET, STANDARD_ALPHABET);
 		}
-
-		// Example: DkL=
-		else if (source[srcOffset + 3] == EQUALS_SIGN) {
-			// Two ways to do the same thing. Don't know which way I like best.
-			// int outBuff = ( ( DECODABET[ source[ srcOffset ] ] << 24 ) >>> 6
-			// )
-			// | ( ( DECODABET[ source[ srcOffset + 1 ] ] << 24 ) >>> 12 )
-			// | ( ( DECODABET[ source[ srcOffset + 2 ] ] << 24 ) >>> 18 );
-			int outBuff = ((DECODABET[source[srcOffset]] & 0xFF) << 18)
-					| ((DECODABET[source[srcOffset + 1]] & 0xFF) << 12)
-					| ((DECODABET[source[srcOffset + 2]] & 0xFF) << 6);
-
-			destination[destOffset] = (byte) (outBuff >>> 16);
-			destination[destOffset + 1] = (byte) (outBuff >>> 8);
-			return 2;
+		try {
+			return getDecoder(options).decode(source, destination);
+		} catch (IllegalArgumentException e) {
+			throw new IOException("Invalid Base64 data", e);
 		}
-
-		// Example: DkLE
-		else {
-			// Two ways to do the same thing. Don't know which way I like best.
-			// int outBuff = ( ( DECODABET[ source[ srcOffset ] ] << 24 ) >>> 6
-			// )
-			// | ( ( DECODABET[ source[ srcOffset + 1 ] ] << 24 ) >>> 12 )
-			// | ( ( DECODABET[ source[ srcOffset + 2 ] ] << 24 ) >>> 18 )
-			// | ( ( DECODABET[ source[ srcOffset + 3 ] ] << 24 ) >>> 24 );
-			int outBuff = ((DECODABET[source[srcOffset]] & 0xFF) << 18)
-					| ((DECODABET[source[srcOffset + 1]] & 0xFF) << 12)
-					| ((DECODABET[source[srcOffset + 2]] & 0xFF) << 6)
-					| ((DECODABET[source[srcOffset + 3]] & 0xFF));
-
-			destination[destOffset] = (byte) (outBuff >> 16);
-			destination[destOffset + 1] = (byte) (outBuff >> 8);
-			destination[destOffset + 2] = (byte) (outBuff);
-
-			return 3;
-		}
-	} // end decodeToBytes
+	}
 
 	/**
 	 * Low-level access to decoding ASCII characters in the form of a byte
@@ -1129,53 +833,43 @@ public class Base64 {
 							+ len);
 		} // end if
 
-		byte[] DECODABET = getDecodabet(options);
+		// Let the JDK decode complete, unwrapped input without a separate scan or copy.
+		boolean ordered = usesOrderedAlphabet(options);
+		java.util.Base64.Decoder decoder = getDecoder(options);
+		if (!ordered && len % 4 == 0 && off == 0 && len == source.length) {
+			try {
+				return decoder.decode(source);
+			} catch (IllegalArgumentException e) {
+				// The legacy decoder accepts ASCII whitespace between alphabet characters.
+			}
+		}
 
-		int len34 = len * 3 / 4; // Estimate on array size
-		byte[] outBuff = new byte[len34]; // Upper limit on size of output
-		int outBuffPosn = 0; // Keep track of where we're writing
+		byte[] decodabet = getDecodabet(options);
+		byte[] compact = new byte[len];
+		int size = 0;
+		for (int i = off; i < off + len; i++) {
+			int character = source[i] & 0xFF;
+			byte value = decodabet[character];
+			if (value >= EQUALS_SIGN_ENC) {
+				compact[size++] = source[i];
+				if (size % 4 == 0 && source[i] == EQUALS_SIGN) {
+					break;
+				}
+			} else if (value != WHITE_SPACE_ENC) {
+				throw new IOException("Bad Base64 input character decimal " + character + " in array position " + i);
+			}
+		}
 
-		byte[] b4 = new byte[4]; // Four byte buffer from source, eliminating
-									// white space
-		int b4Posn = 0; // Keep track of four byte input buffer
-		int i = 0; // Source array counter
-		byte sbiDecode = 0; // Special value from DECODABET
-
-		for (i = off; i < off + len; i++) { // Loop through source
-
-			sbiDecode = DECODABET[source[i] & 0xFF];
-
-			// White space, Equals sign, or legit Base64 character
-			// Note the values such as -5 and -9 in the
-			// DECODABETs at the top of the file.
-			if (sbiDecode >= WHITE_SPACE_ENC) {
-				if (sbiDecode >= EQUALS_SIGN_ENC) {
-					b4[b4Posn++] = source[i]; // Save non-whitespace
-					if (b4Posn > 3) { // Time to decode?
-						outBuffPosn += decode4to3(b4, 0, outBuff, outBuffPosn,
-								options);
-						b4Posn = 0;
-
-						// If that was the equals sign, break out of 'for' loop
-						if (source[i] == EQUALS_SIGN) {
-							break;
-						} // end if: equals sign
-					} // end if: quartet built
-				} // end if: equals sign or better
-			} // end if: white space, equals sign or better
-			else {
-				// There's a bad input character in the Base64 stream.
-				throw new java.io.IOException(
-						String
-								.format(
-										"Bad Base64 input character decimal %d in array position %d",
-										((int) source[i]) & 0xFF, i));
-			} // end else:
-		} // each input character
-
-		byte[] out = new byte[outBuffPosn];
-		System.arraycopy(outBuff, 0, out, 0, outBuffPosn);
-		return out;
+		// The legacy byte-array decoder processes only complete quartets.
+		byte[] input = Arrays.copyOf(compact, size - size % 4);
+		if (ordered) {
+			translateAlphabet(input, ORDERED_ALPHABET, STANDARD_ALPHABET);
+		}
+		try {
+			return decoder.decode(input);
+		} catch (IllegalArgumentException e) {
+			throw new IOException("Invalid Base64 data", e);
+		}
 	} // end decode
 
 	/**
@@ -1394,7 +1088,7 @@ public class Base64 {
 					buffer[position++] = (byte) theByte;
 					if (position >= bufferLength) { // Enough to output.
 
-						int len = Base64.decode4to3(buffer, 0, b4, 0, options);
+						int len = Base64.decodeQuartet(buffer, b4, options);
 						out.write(b4, 0, len);
 						position = 0;
 					} // end if: enough to output

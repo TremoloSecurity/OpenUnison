@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/xml; charset=UTF-8"
-    pageEncoding="UTF-8" import="com.tremolosecurity.server.*,com.tremolosecurity.config.util.*,com.tremolosecurity.config.xml.*,org.opensaml.core.config.*,java.security.*,org.apache.commons.codec.binary.*,org.opensaml.saml.saml2.metadata.impl.*,java.util.*,org.opensaml.saml.saml2.metadata.*,java.security.cert.*,org.opensaml.security.credential.*,org.opensaml.xmlsec.signature.impl.*,org.opensaml.xmlsec.signature.support.*,org.opensaml.xmlsec.signature.*,org.opensaml.xmlsec.signature.impl.*,java.security.cert.*,org.w3c.dom.Element"%><%
+    pageEncoding="UTF-8" import="com.tremolosecurity.server.*,com.tremolosecurity.config.util.*,com.tremolosecurity.config.xml.*,org.opensaml.core.config.*,java.security.*,org.apache.commons.codec.binary.Hex,org.opensaml.saml.saml2.metadata.impl.*,java.util.*,org.opensaml.saml.saml2.metadata.*,java.security.cert.*,org.opensaml.security.credential.*,org.opensaml.xmlsec.signature.impl.*,org.opensaml.xmlsec.signature.support.*,org.opensaml.xmlsec.signature.*,org.opensaml.xmlsec.signature.impl.*,java.security.cert.*,org.w3c.dom.Element"%><%
 
     
     
@@ -50,6 +50,9 @@ random.nextBytes(idBytes);
 
 
 String id = "f" + Hex.encodeHexString(idBytes);
+Base64.Encoder certificateEncoder = org.apache.xml.security.utils.XMLUtils.ignoreLineBreaks()
+        ? Base64.getEncoder() : Base64.getMimeEncoder();
+
 
 EntityDescriptorBuilder edb = new EntityDescriptorBuilder();
 EntityDescriptorImpl ed = (EntityDescriptorImpl) edb.buildObject();
@@ -115,7 +118,7 @@ if (params.get("spSigKey") != null && ! params.get("spSigKey").getValue().isEmpt
 	X509Data x509 = x509b.buildObject();
 	X509CertificateBuilder certb = new X509CertificateBuilder();
 	org.opensaml.xmlsec.signature.X509Certificate cert = certb.buildObject();
-	cert.setValue(new String(org.apache.xml.security.utils.Base64.encode(certFromKS.getEncoded())));
+	cert.setValue(certificateEncoder.encodeToString(certFromKS.getEncoded()));
 	x509.getX509Certificates().add(cert);
 	ki.getX509Datas().add(x509);
 	kd.setKeyInfo(ki);
@@ -144,7 +147,7 @@ if (params.get("spEncKey") != null && ! params.get("spEncKey").getValue().isEmpt
 	X509Data x509 = x509b.buildObject();
 	X509CertificateBuilder certb = new X509CertificateBuilder();
 	org.opensaml.xmlsec.signature.X509Certificate cert = certb.buildObject();
-	cert.setValue(new String(org.apache.xml.security.utils.Base64.encode(certFromKS.getEncoded())));
+	cert.setValue(certificateEncoder.encodeToString(certFromKS.getEncoded()));
 	x509.getX509Certificates().add(cert);
 	ki.getX509Datas().add(x509);
 	kd.setKeyInfo(ki);
