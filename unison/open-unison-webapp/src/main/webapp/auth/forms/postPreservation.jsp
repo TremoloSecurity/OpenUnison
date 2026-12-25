@@ -16,6 +16,7 @@ limitations under the License.
  -->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" import="com.tremolosecurity.proxy.ConfigSys,com.tremolosecurity.config.util.UrlHolder,com.tremolosecurity.proxy.util.ProxyTools,java.util.*,com.tremolosecurity.proxy.auth.RequestHolder,com.tremolosecurity.proxy.auth.AuthFilter,com.tremolosecurity.proxy.auth.AuthSys,java.util.Iterator,com.tremolosecurity.saml.Attribute,com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"  %>
+<%@ page import="org.owasp.encoder.Encode" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -61,7 +62,7 @@ limitations under the License.
 			   String val = vals.next();
 		%>
 		
-			<input type="hidden" name="<%= paramName %>" value="<%= val %>" />
+			<input type="hidden" name="<%= Encode.forHtmlAttribute(paramName) %>" value="<%= Encode.forHtmlAttribute(val) %>" />
 		
 		<% } %>
 	
