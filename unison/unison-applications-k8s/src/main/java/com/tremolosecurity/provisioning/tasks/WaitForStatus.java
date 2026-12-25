@@ -18,12 +18,14 @@ package com.tremolosecurity.provisioning.tasks;
 
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 import javax.crypto.Cipher;
 
+import com.tremolosecurity.util.AesTools;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
@@ -141,16 +143,7 @@ public class WaitForStatus implements CustomTask {
 			json =  JsonTools.writeObjectToJson(state);
 			String encodedToken = "";
 			try {
-				Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-				cipher.init(Cipher.ENCRYPT_MODE, task.getConfigManager().getSecretKey(task.getConfigManager().getCfg().getProvisioning().getApprovalDB().getEncryptionKey()));
-				
-				
-				byte[] encJson = cipher.doFinal(json.getBytes("UTF-8"));
-				String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
-				
-				Token token = new Token();
-				token.setEncryptedRequest(base64d);
-				token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
+				Token token = AesTools.encryptToToken(json.getBytes(StandardCharsets.UTF_8),task.getConfigManager().getCfg().getProvisioning().getApprovalDB().getEncryptionKey());
 				Gson gson = new Gson();
 				encodedToken = java.util.Base64.getEncoder().encodeToString(gson.toJson(token).getBytes("UTF-8"));
 			} catch (Throwable t) {

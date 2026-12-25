@@ -37,6 +37,7 @@ import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -60,6 +61,7 @@ import javax.crypto.spec.IvParameterSpec;
 
 import com.novell.ldap.util.ByteArray;
 import com.tremolosecurity.config.xml.*;
+import com.tremolosecurity.util.AesTools;
 import jakarta.jms.ConnectionFactory;
 import jakarta.jms.JMSException;
 import jakarta.jms.MessageConsumer;
@@ -1255,17 +1257,7 @@ public class ProvisioningEngineImpl implements ProvisioningEngine {
 			String json = approvals.getWorkflowObj();
 			Token token = gson.fromJson(json, Token.class);
 			
-			byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-			
-			
-		    IvParameterSpec spec =  new IvParameterSpec(iv);
-		    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.DECRYPT_MODE, this.cfgMgr.getSecretKey(this.cfgMgr.getCfg().getProvisioning().getApprovalDB().getEncryptionKey()),spec);
-		    
-			byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
-			
-			
-			String jsonDecr = new String(cipher.doFinal(encBytes));
+			String jsonDecr = new String(AesTools.decryptFromToken(token,this.cfgMgr.getCfg().getProvisioning().getApprovalDB().getEncryptionKey(),true), StandardCharsets.UTF_8);
 			
 			
 			Workflow wf = (Workflow)  JsonTools.readObjectFromJson(jsonDecr);

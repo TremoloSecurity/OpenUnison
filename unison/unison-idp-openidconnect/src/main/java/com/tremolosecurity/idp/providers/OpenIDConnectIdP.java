@@ -48,6 +48,7 @@ import com.tremolosecurity.idp.providers.oidc.trusts.DynamicLoadStsAudiences;
 import com.tremolosecurity.provisioning.util.EncryptedMessage;
 import com.tremolosecurity.proxy.*;
 import com.tremolosecurity.proxy.auth.*;
+import com.tremolosecurity.util.AesTools;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -1342,16 +1343,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 		Gson gson = new Gson();
 		String json = this.inflate(refreshToken);
 		Token token = gson.fromJson(json, Token.class);
-
-		byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-
-
-		IvParameterSpec spec = new IvParameterSpec(iv);
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-		cipher.init(Cipher.DECRYPT_MODE, GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(this.trusts.get(clientID).getCodeLastmileKeyName()), spec);
-
-		byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
-		String decryptedRefreshToken = new String(cipher.doFinal(encBytes));
+		String decryptedRefreshToken = new String(AesTools.decryptFromToken(token,this.trusts.get(clientID).getCodeLastmileKeyName(),true),StandardCharsets.UTF_8);
 
 		OidcSessionState session = this.getSessionByRefreshToken(decryptedRefreshToken);
 
@@ -1907,15 +1899,8 @@ public class OpenIDConnectIdP implements IdentityProvider {
 		String inflated = this.inflate(encrypted);
 		Token token = gson.fromJson(inflated, Token.class);
 
-		byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-		IvParameterSpec spec = new IvParameterSpec(iv);
 
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-		cipher.init(Cipher.DECRYPT_MODE, GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(codeTokenKeyName), spec);
-
-		byte[] decBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
-
-		return new String(cipher.doFinal(decBytes));
+		return new String(AesTools.decryptFromToken(token,codeTokenKeyName,true));
 	}
 
 	private String encryptToken(String codeTokenKeyName, Gson gson, String data)
@@ -1923,15 +1908,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 			IllegalBlockSizeException, BadPaddingException, IOException {
 		byte[] bjson = data.getBytes("UTF-8");
 
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-		cipher.init(Cipher.ENCRYPT_MODE, GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(codeTokenKeyName));
-
-		byte[] encJson = cipher.doFinal(bjson);
-		String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
-
-		Token token = new Token();
-		token.setEncryptedRequest(base64d);
-		token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
+		Token token = AesTools.encryptToToken(bjson,codeTokenKeyName);
 
 
 		byte[] bxml = gson.toJson(token).getBytes("UTF-8");
@@ -1949,36 +1926,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 		return b64;
 	}
 
-	private String encryptToken(String codeTokenKeyName, Gson gson, UUID refreshToken)
-			throws UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException,
-			IllegalBlockSizeException, BadPaddingException, IOException {
-		byte[] bjson = refreshToken.toString().getBytes("UTF-8");
 
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-		cipher.init(Cipher.ENCRYPT_MODE, GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(codeTokenKeyName));
-
-		byte[] encJson = cipher.doFinal(bjson);
-		String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
-
-		Token token = new Token();
-		token.setEncryptedRequest(base64d);
-		token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
-
-
-		byte[] bxml = gson.toJson(token).getBytes("UTF-8");
-
-		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-
-		DeflaterOutputStream compressor = new DeflaterOutputStream(baos, new Deflater(Deflater.BEST_COMPRESSION, true));
-
-		compressor.write(bxml);
-		compressor.flush();
-		compressor.close();
-
-
-		String b64 = new String(org.bouncycastle.util.encoders.Base64.encode(baos.toByteArray()));
-		return b64;
-	}
 
 	private String inflate(String saml) throws Exception {
 		byte[] compressedData = org.bouncycastle.util.encoders.Base64.decode(saml);

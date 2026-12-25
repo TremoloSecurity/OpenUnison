@@ -21,6 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Connection;
@@ -39,6 +40,7 @@ import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 
+import com.tremolosecurity.util.AesTools;
 import org.apache.logging.log4j.Logger;
 import org.hibernate.Session;
 import org.hibernate.resource.transaction.spi.TransactionStatus;
@@ -398,20 +400,8 @@ public class Approval extends WorkflowTaskImpl implements Serializable {
 					json =  JsonTools.writeObjectToJson(this.getWorkflow());
 				}
 				
-				
-				Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-				cipher.init(Cipher.ENCRYPT_MODE, this.getConfigManager().getSecretKey(this.getConfigManager().getCfg().getProvisioning().getApprovalDB().getEncryptionKey()));
-				
-				
-				byte[] encJson = cipher.doFinal(json.getBytes("UTF-8"));
-				String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
-				
-				Token token = new Token();
-				token.setEncryptedRequest(base64d);
-				token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
-				
-				//String base64 = new String(org.bouncycastle.util.encoders.Base64.encode(baos.toByteArray()));
-				
+				Token token = AesTools.encryptToToken(json.getBytes(StandardCharsets.UTF_8),this.getConfigManager().getCfg().getProvisioning().getApprovalDB().getEncryptionKey());
+
 				approval.setWorkflowObj(gson.toJson(token));
 				session.persist(approval);
 				
@@ -440,9 +430,7 @@ public class Approval extends WorkflowTaskImpl implements Serializable {
 				
 				return false;
 				
-			} catch (IOException e) {
-				throw new ProvisioningException("Could not store approval",e);
-			} catch (NoSuchAlgorithmException e) {
+			}  catch (NoSuchAlgorithmException e) {
 				throw new ProvisioningException("Could not encrypt workflow object",e);
 			} catch (NoSuchPaddingException e) {
 				throw new ProvisioningException("Could not encrypt workflow object",e);

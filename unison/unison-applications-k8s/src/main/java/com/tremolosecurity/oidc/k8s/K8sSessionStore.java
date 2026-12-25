@@ -13,6 +13,7 @@
 package com.tremolosecurity.oidc.k8s;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -29,6 +30,8 @@ import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.IvParameterSpec;
+
+import com.tremolosecurity.util.AesTools;
 import jakarta.servlet.ServletContext;
 
 import org.apache.commons.codec.digest.DigestUtils;
@@ -355,24 +358,10 @@ public class K8sSessionStore implements OidcSessionStore {
 			throws UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException,
 			IllegalBlockSizeException, BadPaddingException, IOException {
 		byte[] bjson = data.getBytes("UTF-8");
-		
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-		cipher.init(Cipher.ENCRYPT_MODE, GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(codeTokenKeyName));
-		
-		byte[] encJson = cipher.doFinal(bjson);
-		String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
-		
-		Token token = new Token();
-		token.setEncryptedRequest(base64d);
-		token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
-		
-		
+		Token token = AesTools.encryptToToken(bjson,codeTokenKeyName);
 		byte[] bxml = gson.toJson(token).getBytes("UTF-8");
-
 		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-		
 		DeflaterOutputStream compressor  = new DeflaterOutputStream(baos,new Deflater(Deflater.BEST_COMPRESSION,true));
-		
 		compressor.write(bxml);
 		compressor.flush();
 		compressor.close();
@@ -547,16 +536,7 @@ public class K8sSessionStore implements OidcSessionStore {
 	private String decryptToken(String codeTokenKeyName, Gson gson, String encrypted) throws Exception {
 		String inflated = this.inflate(encrypted);
 		Token token = gson.fromJson(inflated, Token.class);
-		
-		byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-		IvParameterSpec spec =  new IvParameterSpec(iv);
-		
-		Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-		cipher.init(Cipher.DECRYPT_MODE, GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey(codeTokenKeyName),spec);
-		
-		byte[] decBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
-		
-		return new String(cipher.doFinal(decBytes));
+		return new String(AesTools.decryptFromToken(token,codeTokenKeyName,true), StandardCharsets.UTF_8);
 	}
 
 	@Override

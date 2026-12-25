@@ -20,6 +20,7 @@ package com.tremolosecurity.provisioning.listeners;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
@@ -37,6 +38,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 
 import com.novell.ldap.util.ByteArray;
+import com.tremolosecurity.util.AesTools;
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.jms.ObjectMessage;
@@ -114,16 +116,7 @@ public class UpdateApprovalAZListener extends UnisonMessageListener {
 		Gson gson = new Gson();
 		Token token = gson.fromJson(workflowObj, Token.class);
 		
-		byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-		
-		
-	    IvParameterSpec spec =  new IvParameterSpec(iv);
-	    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-		cipher.init(Cipher.DECRYPT_MODE, decryptionKey,spec);
-	    
-		byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
-		
-		String json = new String(cipher.doFinal(encBytes));
+		String json = new String(AesTools.decryptFromToken(token,decryptionKey,true), StandardCharsets.UTF_8);
 		Workflow wf = (Workflow) JsonTools.readObjectFromJson(json);
 		
 		Approval approval = (Approval) wf.findCurrentApprovalTask();
@@ -164,18 +157,8 @@ public class UpdateApprovalAZListener extends UnisonMessageListener {
 			json = JsonTools.writeObjectToJson(wf);
 
 
-			cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.ENCRYPT_MODE, decryptionKey);
 
-
-			byte[] encJson = cipher.doFinal(json.getBytes("UTF-8"));
-			String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
-
-			token = new Token();
-			token.setEncryptedRequest(base64d);
-			token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
-
-			//String base64 = new String(org.bouncycastle.util.encoders.Base64.encode(baos.toByteArray()));
+			token = AesTools.encryptToToken(json.getBytes(StandardCharsets.UTF_8),decryptionKey);
 
 
 			approvalObj.setWorkflowObj(gson.toJson(token));

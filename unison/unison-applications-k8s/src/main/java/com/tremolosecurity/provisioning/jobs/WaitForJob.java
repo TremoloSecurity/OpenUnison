@@ -22,6 +22,7 @@ import java.util.Base64;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 
+import com.tremolosecurity.util.AesTools;
 import org.apache.log4j.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -89,17 +90,8 @@ public class WaitForJob extends UnisonJob {
 					
 					Token encWaitfor = gson.fromJson( new String(Base64.getDecoder().decode( (String)((JSONObject) waitfor.get("spec") ).get("state") )), Token.class);
 					
-					byte[] iv = org.bouncycastle.util.encoders.Base64.decode(encWaitfor.getIv());
-					
-					
-				    IvParameterSpec spec =  new IvParameterSpec(iv);
-				    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-					cipher.init(Cipher.DECRYPT_MODE, configManager.getSecretKey(configManager.getCfg().getProvisioning().getApprovalDB().getEncryptionKey()),spec);
-				    
-					byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(encWaitfor.getEncryptedRequest());
-					
-					
-					String jsonDecr = new String(cipher.doFinal(encBytes));
+
+					String jsonDecr = new String(AesTools.decryptFromToken(encWaitfor,configManager.getCfg().getProvisioning().getApprovalDB().getEncryptionKey(),true));
 					
 					
 					WaitForState wfs = (WaitForState) JsonTools.readObjectFromJson(jsonDecr);

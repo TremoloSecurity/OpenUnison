@@ -16,6 +16,8 @@
 package com.tremolosecurity.provisioning.service.util;
 
 import static org.apache.directory.ldap.client.api.search.FilterBuilder.equal;
+
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -28,6 +30,8 @@ import java.util.Set;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
+
+import com.tremolosecurity.util.AesTools;
 import jakarta.servlet.ServletException;
 
 import org.apache.logging.log4j.Logger;
@@ -210,16 +214,7 @@ public class ServiceActions {
 			String json = approval.getWorkflowObj();
 			Token token = gson.fromJson(json, Token.class);
 			
-			byte[] iv = org.bouncycastle.util.encoders.Base64.decode(token.getIv());
-			
-			
-		    IvParameterSpec spec =  new IvParameterSpec(iv);
-		    Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-			cipher.init(Cipher.DECRYPT_MODE,  GlobalEntries.getGlobalEntries().getConfigManager().getSecretKey( GlobalEntries.getGlobalEntries().getConfigManager().getCfg().getProvisioning().getApprovalDB().getEncryptionKey()),spec);
-		    
-			byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
-			
-			json = new String(cipher.doFinal(encBytes));
+			json = new String(AesTools.decryptFromToken(token,GlobalEntries.getGlobalEntries().getConfigManager().getCfg().getProvisioning().getApprovalDB().getEncryptionKey(),true), StandardCharsets.UTF_8);
 			
 			
 			
