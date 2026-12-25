@@ -24,6 +24,7 @@ import java.net.URI;
 import java.net.URL;
 import java.security.PrivateKey;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -33,7 +34,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpSession;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.ProtocolException;
@@ -147,7 +147,7 @@ public class PreAuthFilter implements HttpFilter {
 					}
 					
 					List<NameValuePair> formparams = new ArrayList<NameValuePair>();
-					String base64 = Base64.encodeBase64String(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+					String base64 = Base64.getEncoder().encodeToString(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 					
 					formparams.add(new BasicNameValuePair("SAMLResponse",base64));
 					if (this.relayState != null && ! this.relayState.isEmpty()) {

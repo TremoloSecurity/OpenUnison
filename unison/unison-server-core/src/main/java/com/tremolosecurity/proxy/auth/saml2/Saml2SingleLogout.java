@@ -23,6 +23,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.Enumeration;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
@@ -32,7 +33,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.codec.binary.Hex;
 import org.apache.logging.log4j.Logger;
 import org.joda.time.DateTime;
@@ -242,7 +242,7 @@ public class Saml2SingleLogout implements LogoutHandler {
 			compressor.flush();
 			compressor.close();
 			
-			String b64 = new String(Base64.encodeBase64(baos.toByteArray()));
+			String b64 = Base64.getEncoder().encodeToString(baos.toByteArray());
 			StringBuffer redirURL = new StringBuffer();
 			StringBuffer query = new StringBuffer();
 			
@@ -270,7 +270,7 @@ public class Saml2SingleLogout implements LogoutHandler {
 			
 			signer.initSign(sigKey);
 			signer.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			String base64Sig = new String(Base64.encodeBase64(signer.sign()));
+			String base64Sig = Base64.getEncoder().encodeToString(signer.sign());
 			query.append("&Signature=").append(URLEncoder.encode(base64Sig,java.nio.charset.StandardCharsets.UTF_8));
 			
 			

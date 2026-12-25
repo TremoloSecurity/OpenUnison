@@ -23,6 +23,7 @@ import java.io.ObjectOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -45,7 +46,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.log4j.Logger;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -82,8 +82,6 @@ import com.webauthn4j.data.client.Origin;
 import com.webauthn4j.data.client.challenge.Challenge;
 import com.webauthn4j.data.client.challenge.DefaultChallenge;
 import com.webauthn4j.server.ServerProperty;
-import com.webauthn4j.util.Base64UrlUtil;
-import com.webauthn4j.util.Base64Util;
 
 import com.webauthn4j.verifier.exception.VerificationException;
 
@@ -159,7 +157,7 @@ public class WebAuthn implements AuthMechanism {
 					JSONObject credential = new JSONObject();
 					allowedCredentials.add(credential);
 					credential.put("type", "public-key");
-					credential.put("id", Base64UrlUtil.encodeToString(credentialId));
+					credential.put("id", Base64.getUrlEncoder().withoutPadding().encodeToString(credentialId));
 				}
 			}
 
@@ -176,7 +174,7 @@ public class WebAuthn implements AuthMechanism {
 					publicKey.put("allowedCredentials", allowedCredentials);
 				}
 
-				publicKey.put("challenge", Base64UrlUtil.encodeToString(challenge.getValue()));
+				publicKey.put("challenge", Base64.getUrlEncoder().withoutPadding().encodeToString(challenge.getValue()));
 
 				publicKey.put("rpId", WebAuthnRegistration.getRpId(request));
 				publicKey.put("timeout", 30000);
@@ -196,7 +194,7 @@ public class WebAuthn implements AuthMechanism {
 				serverPropertyHolder.loadFromServerProperty(serverProperty);
 //				byte[] yourBytes = JsonTools.writeObjectToJson(serverPropertyHolder).getBytes(java.nio.charset.StandardCharsets.UTF_8);
 //
-//				resp.put("serverProperty", java.util.Base64.getUrlEncoder().encodeToString(yourBytes));
+//				resp.put("serverProperty", Base64.getUrlEncoder().encodeToString(yourBytes));
 
 				resp.put("serverProperty", WebAuthnUtils.encryptServerProperties(serverPropertyHolder,encryptionKeyName));
 
@@ -303,16 +301,16 @@ public class WebAuthn implements AuthMechanism {
 			
 			
 			
-			byte[] credentialId = java.util.Base64.getUrlDecoder()
+			byte[] credentialId = Base64.getUrlDecoder()
 					.decode((String) webauthnResp.get("credential_id"));
-			byte[] userHandle = java.util.Base64.getUrlDecoder().decode((String) webauthnResp.get("userHandle"));
+			byte[] userHandle = Base64.getUrlDecoder().decode((String) webauthnResp.get("userHandle"));
 			;
-			byte[] authenticatorData = java.util.Base64.getUrlDecoder()
+			byte[] authenticatorData = Base64.getUrlDecoder()
 					.decode((String) webauthnResp.get("authenticatorData"));
-			byte[] clientDataJSON = java.util.Base64.getUrlDecoder()
+			byte[] clientDataJSON = Base64.getUrlDecoder()
 					.decode((String) webauthnResp.get("clientDataJSON"));
 			String clientExtensionJSON = (String) webauthnResp.get("clientExtResults");
-			byte[] signature = java.util.Base64.getUrlDecoder().decode((String) webauthnResp.get("signature"));
+			byte[] signature = Base64.getUrlDecoder().decode((String) webauthnResp.get("signature"));
 			
 			
 			AuthInfo userData = ((AuthController) request.getSession().getAttribute(ProxyConstants.AUTH_CTL))
@@ -602,7 +600,7 @@ public class WebAuthn implements AuthMechanism {
 			
 			
 		
-			//ServerPropertyHolder serverPropertyHolder = (ServerPropertyHolder) JsonTools.readObjectFromJson(new String(Base64UrlUtil.decode((String) request.getParameter("serverProperty"))));
+			//ServerPropertyHolder serverPropertyHolder = (ServerPropertyHolder) JsonTools.readObjectFromJson(new String(Base64.getUrlDecoder().decode((String) request.getParameter("serverProperty"))));
 			ServerPropertyHolder serverPropertyHolder = null;
 			try {
 				serverPropertyHolder = WebAuthnUtils.decryptServerProperties(request.getParameter("serverProperty"),encryptionKeyName);
@@ -643,16 +641,16 @@ public class WebAuthn implements AuthMechanism {
 				throw new ServletException("could not parse webauthn response", e);
 			}
 
-			byte[] credentialId = java.util.Base64.getUrlDecoder()
+			byte[] credentialId = Base64.getUrlDecoder()
 					.decode((String) webauthnResp.get("credential_id"));
-			byte[] userHandle = java.util.Base64.getUrlDecoder().decode((String) webauthnResp.get("userHandle"));
+			byte[] userHandle = Base64.getUrlDecoder().decode((String) webauthnResp.get("userHandle"));
 			;
-			byte[] authenticatorData = java.util.Base64.getUrlDecoder()
+			byte[] authenticatorData = Base64.getUrlDecoder()
 					.decode((String) webauthnResp.get("authenticatorData"));
-			byte[] clientDataJSON = java.util.Base64.getUrlDecoder()
+			byte[] clientDataJSON = Base64.getUrlDecoder()
 					.decode((String) webauthnResp.get("clientDataJSON"));
 			String clientExtensionJSON = (String) webauthnResp.get("clientExtResults");
-			byte[] signature = java.util.Base64.getUrlDecoder().decode((String) webauthnResp.get("signature"));
+			byte[] signature = Base64.getUrlDecoder().decode((String) webauthnResp.get("signature"));
 
 			if (!Arrays.equals(userHandle, webauthnUser.getId())) {
 				StringBuilder sb = new StringBuilder();

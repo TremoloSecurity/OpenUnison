@@ -12,6 +12,7 @@
  *******************************************************************************/
 package com.tremolosecurity.unison.proxy.auth.openidconnect.loadUser;
 
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -19,7 +20,6 @@ import java.util.UUID;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 
 import com.tremolosecurity.config.util.ConfigManager;
@@ -52,7 +52,7 @@ public class LoadJWTFromAccessToken implements LoadUserData {
 		int firstPeriod = jwt.indexOf('.');
 		int lastPeriod = jwt.lastIndexOf('.');
 
-		String json = new String(Base64.decodeBase64(jwt.substring(firstPeriod + 1,lastPeriod)));
+		String json = new String(Base64.getUrlDecoder().decode(jwt.substring(firstPeriod + 1,lastPeriod)));
 		
 		if (logger.isDebugEnabled()) {
 			logger.info("json : '" + json + "'");

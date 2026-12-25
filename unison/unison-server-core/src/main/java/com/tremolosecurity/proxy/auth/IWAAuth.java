@@ -51,7 +51,6 @@ import net.sourceforge.spnego.SpnegoPrincipal;
 import net.sourceforge.spnego.SpnegoHttpFilter.Constants;
 
 import org.apache.logging.log4j.Logger;
-import org.bouncycastle.util.encoders.Base64;
 import org.ietf.jgss.GSSException;
 
 import com.novell.ldap.LDAPAttribute;

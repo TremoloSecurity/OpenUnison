@@ -20,6 +20,7 @@ package com.tremolosecurity.provisioning.core;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintWriter;
+import java.util.Base64;
 import java.util.Stack;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
@@ -77,7 +78,7 @@ public class TaskConsumer implements MessageListener {
 			String json = null;
 			
 			try {
-				byte[] b64decoded = org.bouncycastle.util.encoders.Base64.decode(bmsg.getText());
+				byte[] b64decoded = Base64.getDecoder().decode(bmsg.getText().replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", ""));
 				InflaterInputStream decompressor = new InflaterInputStream(new ByteArrayInputStream(b64decoded),new Inflater(true));
 				byte[] decomped = decompressor.readAllBytes();
 				json = new String(decomped);

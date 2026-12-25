@@ -19,12 +19,12 @@ package com.tremolosecurity.prometheus.util;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Base64;
 import java.util.zip.Deflater;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.Inflater;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
-import org.apache.commons.codec.binary.Base64;
 
 public class PrometheusUtils {
     public static String compress(String unzipped) throws IOException {
@@ -43,11 +43,11 @@ public class PrometheusUtils {
 		}
 
 
-        return Base64.encodeBase64String(baos.toByteArray());
+        return Base64.getEncoder().encodeToString(baos.toByteArray());
     }
 
     public static String decompress(String zipped) throws IOException {
-        byte[] compressedData = Base64.decodeBase64(zipped);
+        byte[] compressedData = Base64.getMimeDecoder().decode(zipped.replace('-', '+').replace('_', '/'));
 		ByteArrayInputStream bin = new ByteArrayInputStream(compressedData);
 		
 		GZIPInputStream decompressor  = new GZIPInputStream(bin);

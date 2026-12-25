@@ -19,6 +19,7 @@ package com.tremolosecurity.proxy.myvd.inserts.otp;
 
 
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Properties;
 
 import javax.crypto.Cipher;
@@ -26,7 +27,6 @@ import javax.crypto.spec.IvParameterSpec;
 
 import com.tremolosecurity.util.AesTools;
 import org.apache.logging.log4j.Logger;
-import org.bouncycastle.util.encoders.Base64;
 
 
 
@@ -157,7 +157,8 @@ public class AuthTOTPInsert implements Insert {
 			String keyjson = key.getStringValue();
 			if (logger.isDebugEnabled()) logger.debug("token json : '" + keyjson + "'");
 			Gson gson = new Gson();
-			Token token = gson.fromJson(new String(Base64.decode(keyjson)), Token.class);
+			String encodedToken = keyjson.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+			Token token = gson.fromJson(new String(Base64.getDecoder().decode(encodedToken)), Token.class);
 
 			String totpJson = new String(AesTools.decryptFromToken(token,this.encyrptionKey,true));
 			if (logger.isDebugEnabled()) logger.debug("totp json : '" + totpJson + "'");

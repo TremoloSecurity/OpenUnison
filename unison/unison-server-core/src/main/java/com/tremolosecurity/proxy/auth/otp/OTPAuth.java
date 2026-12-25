@@ -18,6 +18,7 @@ limitations under the License.
 package com.tremolosecurity.proxy.auth.otp;
 
 import java.io.IOException;
+import java.util.Base64;
 import java.util.HashMap;
 
 import javax.crypto.Cipher;
@@ -39,7 +40,6 @@ import jakarta.servlet.http.HttpSession;
 
 
 import org.apache.logging.log4j.Logger;
-import org.bouncycastle.util.encoders.Base64;
 
 import com.google.gson.Gson;
 import com.tremolosecurity.config.util.ConfigManager;
@@ -159,7 +159,8 @@ public class OTPAuth implements AuthMechanism {
 				}
 				
 				Gson gson = new Gson();
-				Token token = gson.fromJson(new String(Base64.decode(keyjson)), Token.class);
+				String encodedToken = keyjson.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+				Token token = gson.fromJson(new String(Base64.getDecoder().decode(encodedToken)), Token.class);
 
 				String totpJson = new String(AesTools.decryptFromToken(token,key,true));
 				

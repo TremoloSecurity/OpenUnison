@@ -12,6 +12,7 @@
  *******************************************************************************/
 package com.tremolosecurity.scalejs.token.totp;
 
+import java.util.Base64;
 import java.util.HashMap;
 
 import javax.crypto.Cipher;
@@ -23,7 +24,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 import org.apache.logging.log4j.Logger;
-import org.apache.xml.security.utils.Base64;
 
 import com.google.gson.Gson;
 import com.tremolosecurity.json.Token;
@@ -76,7 +76,8 @@ public class TOTPToken implements TokenLoader {
 
 			
 			Gson gson = new Gson();
-			Token token = gson.fromJson(new String(Base64.decode(json.getBytes(java.nio.charset.StandardCharsets.UTF_8))), Token.class);
+			String encoded = json.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+			Token token = gson.fromJson(new String(Base64.getDecoder().decode(encoded)), Token.class);
 			// stored keys use legacy
 			byte[] decrypted = AesTools.decryptFromToken(token,encryptionKey,true);
 			

@@ -18,6 +18,7 @@ package com.tremolosecurity.unison.gitlab.provisioning.tasks;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPublicKey;
+import java.util.Base64;
 import java.util.Map;
 
 import java.io.ByteArrayOutputStream;
@@ -30,7 +31,6 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPublicKey;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 import org.bouncycastle.util.io.pem.PemWriter;
 
@@ -156,7 +156,7 @@ public class CreateProject implements CustomTask {
 			generator.initialize(2048);
 			KeyPair keyPair = generator.genKeyPair();
 			String sshPubKey = "ssh-rsa "
-					+ Base64.encodeBase64String(encodePublicKey((RSAPublicKey) keyPair.getPublic()))
+					+ Base64.getEncoder().encodeToString(encodePublicKey((RSAPublicKey) keyPair.getPublic()))
 					+ " openunison-deploy-key";
 
 			ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -176,7 +176,7 @@ public class CreateProject implements CustomTask {
 			
 			
 
-			String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			String base64PrivKey = Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			request.put("base64SshPrivateKey", base64PrivKey);
 
 			
@@ -204,7 +204,7 @@ public class CreateProject implements CustomTask {
 			
 			if (createWebHook) {
 				String webhookToken = new GenPasswd(50).getPassword();
-				String b64WebhookToken = java.util.Base64.getEncoder().encodeToString(webhookToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				String b64WebhookToken = Base64.getEncoder().encodeToString(webhookToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				
 				request.put(webhookSecretRequestName,webhookToken);
 				request.put("b64" + webhookSecretRequestName,b64WebhookToken);

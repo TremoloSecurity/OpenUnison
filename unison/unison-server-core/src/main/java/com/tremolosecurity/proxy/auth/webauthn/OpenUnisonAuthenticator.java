@@ -16,6 +16,7 @@
 package com.tremolosecurity.proxy.auth.webauthn;
 
 import java.io.UnsupportedEncodingException;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.Set;
 
@@ -38,7 +39,6 @@ import com.webauthn4j.data.extension.authenticator.AuthenticationExtensionsAuthe
 import com.webauthn4j.data.extension.authenticator.RegistrationExtensionAuthenticatorOutput;
 import com.webauthn4j.data.extension.client.AuthenticationExtensionsClientOutputs;
 import com.webauthn4j.data.extension.client.RegistrationExtensionClientOutput;
-import com.webauthn4j.util.Base64Util;
 
 public class OpenUnisonAuthenticator extends AuthenticatorImpl {
 
@@ -86,12 +86,12 @@ public class OpenUnisonAuthenticator extends AuthenticatorImpl {
     	byte[] bytes;
     	ObjectConverter objConverter = new ObjectConverter();
     	
-    	bytes = Base64Util.decode((String) root.get("attestedCredentialData"));
+		bytes = Base64.getDecoder().decode((String) root.get("attestedCredentialData"));
     	AttestedCredentialDataConverter attestedCredentialDataConverter = new AttestedCredentialDataConverter(new ObjectConverter());
     	AttestedCredentialData attestedCredentialData = attestedCredentialDataConverter.convert(bytes);
     	
     	
-    	bytes = Base64Util.decode((String) root.get("attestationStatement"));
+		bytes = Base64.getDecoder().decode((String) root.get("attestationStatement"));
     	AttestationStatementEnvelope deserializedEnvelope = objConverter.getCborConverter().readValue(bytes, AttestationStatementEnvelope.class);
     	AttestationStatement deserializedAttestationStatement = deserializedEnvelope.getAttestationStatement();
     	
@@ -125,13 +125,13 @@ public class OpenUnisonAuthenticator extends AuthenticatorImpl {
 		
 		AttestedCredentialDataConverter attestedCredentialDataConverter = new AttestedCredentialDataConverter(new ObjectConverter()); 
 		byte[] bytes = attestedCredentialDataConverter.convert(this.getAttestedCredentialData());
-		serialized.put("attestedCredentialData", Base64Util.encodeToString(bytes));
+		serialized.put("attestedCredentialData", Base64.getEncoder().withoutPadding().encodeToString(bytes));
 		
 		
 		ObjectConverter objConverter = new ObjectConverter();
 		AttestationStatementEnvelope envelope = new AttestationStatementEnvelope(this.getAttestationStatement());
 		bytes = objConverter.getCborConverter().writeValueAsBytes(envelope);
-		serialized.put("attestationStatement", Base64Util.encodeToString(bytes));
+		serialized.put("attestationStatement", Base64.getEncoder().withoutPadding().encodeToString(bytes));
 		
 		return serialized;
 		

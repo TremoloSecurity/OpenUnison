@@ -47,6 +47,7 @@ import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.Base64;
 
 public class SessionTools {
 
@@ -299,9 +300,7 @@ public class SessionTools {
             throws UnsupportedEncodingException, NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeyException,
             InvalidAlgorithmParameterException, IllegalBlockSizeException, BadPaddingException {
         String tokenHeader = new String(
-                org.bouncycastle.util.encoders.Base64
-                        .decode(sessionCookie.getValue().getBytes(
-                                java.nio.charset.StandardCharsets.UTF_8)));
+                Base64.getDecoder().decode(sessionCookie.getValue().replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "")));
         Gson gson = new Gson();
         Token token = gson.fromJson(tokenHeader, Token.class);
 
@@ -348,16 +347,12 @@ public class SessionTools {
         String cookie = gson.toJson(token);
 
         byte[] btoken = cookie.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-        String encCookie = new String(
-                org.bouncycastle.util.encoders.Base64.encode(btoken));
+        String encCookie = Base64.getEncoder().encodeToString(btoken);
 
         Cookie sessionCookie;
 
         sessionCookie = new Cookie(
                 app.getCookieConfig().getSessionCookieName(), encCookie);
-
-        // logger.debug("session size : " +
-        // org.apache.directory.shared.ldap.util.Base64.encode(encSession).length);
         String domain = ProxyTools.getInstance().getCookieDomain(
                 app.getCookieConfig(), req);
         if (domain != null) {

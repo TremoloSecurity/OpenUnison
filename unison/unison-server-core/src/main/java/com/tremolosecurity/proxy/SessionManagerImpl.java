@@ -33,7 +33,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 
 import org.joda.time.DateTime;
@@ -264,11 +263,7 @@ public class SessionManagerImpl implements SessionManager {
 		}
 		Cookie sessionCookie;
 		sessionCookie = new Cookie(holder.getApp().getCookieConfig()
-				.getSessionCookieName(), new String(
-				Base64.encodeBase64(encSession)));
-
-		// logger.debug("session size : " +
-		// org.apache.directory.shared.ldap.util.Base64.encode(encSession).length);
+				.getSessionCookieName(), Base64.getEncoder().encodeToString(encSession));
 
 		String domain = ProxyTools.getInstance().getCookieDomain(
 				holder.getApp().getCookieConfig(), request);

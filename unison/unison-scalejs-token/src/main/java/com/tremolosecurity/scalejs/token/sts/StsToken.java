@@ -24,7 +24,6 @@ import com.tremolosecurity.scalejs.token.sdk.TokenLoader;
 import com.tremolosecurity.server.GlobalEntries;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import org.apache.commons.codec.binary.Base64;
 import org.apache.log4j.Logger;
 import org.jose4j.jws.AlgorithmIdentifiers;
 import org.jose4j.jws.JsonWebSignature;
@@ -38,6 +37,7 @@ import java.security.cert.X509Certificate;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
@@ -125,11 +125,11 @@ public class StsToken implements TokenLoader {
         if (cert == null) {
             return null;
         } else {
-            Base64 encoder = new Base64(64);
+            Base64.Encoder encoder = Base64.getMimeEncoder(64, new byte[] {'\r', '\n'});
             StringBuffer b = new StringBuffer();
             b.append("-----BEGIN CERTIFICATE-----\n");
             try {
-                b.append(encoder.encodeAsString(cert.getEncoded()));
+                b.append(encoder.encodeToString(cert.getEncoded())).append("\r\n");
             } catch (CertificateEncodingException e) {
                 logger.warn("Could not decode certificate", e);
                 return null;

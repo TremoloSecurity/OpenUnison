@@ -39,11 +39,11 @@ public class AesTools {
         cipher.init(Cipher.ENCRYPT_MODE, encryptionKey);
 
         byte[] encJson = cipher.doFinal(source);
-        String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
+        String base64d = Base64.getEncoder().encodeToString(encJson);
 
         Token token = new Token();
         token.setEncryptedRequest(base64d);
-        token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
+        token.setIv(Base64.getEncoder().encodeToString(cipher.getIV()));
         return token;
     }
 

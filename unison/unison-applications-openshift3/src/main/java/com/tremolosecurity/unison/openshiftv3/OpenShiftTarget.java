@@ -33,7 +33,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import jakarta.jms.JMSException;
 import jakarta.jms.TextMessage;
 
-import org.apache.commons.net.util.Base64;
 import org.apache.http.Consts;
 import org.apache.http.Header;
 import org.apache.http.HttpResponse;
@@ -985,8 +984,9 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 					int firstPeriod = this.osToken.indexOf('.');
 					int lastPeriod = this.osToken.lastIndexOf('.');
 					
-					String json = new String(Base64.decodeBase64(this.osToken.substring(firstPeriod + 1,lastPeriod)));
 					try {
+						String json = new String(Base64.getUrlDecoder().decode(
+								this.osToken.substring(firstPeriod + 1, lastPeriod)), StandardCharsets.UTF_8);
 						JSONObject claims = (JSONObject) new JSONParser().parse(json);
 						
 						if (claims.containsKey("exp")) {
@@ -997,7 +997,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 							this.checkProjectedToken();
 						}
 						
-					} catch (ParseException e1) {
+					} catch (ParseException | IllegalArgumentException e1) {
 						throw new ProvisioningException("Could not load token",e1);
 					}
 					
@@ -1276,7 +1276,8 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 				int firstPeriod = this.osToken.indexOf('.');
 				int lastPeriod = this.osToken.lastIndexOf('.');
 	
-				String json = new String(Base64.decodeBase64(this.osToken.substring(firstPeriod + 1,lastPeriod)));
+				String json = new String(Base64.getUrlDecoder().decode(
+						this.osToken.substring(firstPeriod + 1, lastPeriod)), StandardCharsets.UTF_8);
 				JSONObject claims = (JSONObject) new JSONParser().parse(json);
 				long exp = ((Long)claims.get("exp")) * 1000L;
 				this.tokenExpires = new DateTime(exp);
@@ -1367,9 +1368,9 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 				HttpGet get = new HttpGet(b.toString());
 				b.setLength(0);
 				b.append(this.userName).append(':').append(this.password);
-				String b64 = Base64.encodeBase64String(b.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				String b64 = Base64.getEncoder().encodeToString(b.toString().getBytes(StandardCharsets.UTF_8));
 				b.setLength(0);
-				b.append("Basic ").append(b64.substring(0, b64.length() - 2));
+				b.append("Basic ").append(b64);
 				get.addHeader(new BasicHeader("Authorization",b.toString()));
 				
 				HttpResponse resp = con.getHttp().execute(get);
@@ -1689,7 +1690,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 	
 	private  X509Certificate pem2cert(String pem) throws Exception {
         if (!pem.startsWith("-")) {
-            pem = new String(java.util.Base64.getDecoder().decode(pem));
+            pem = new String(Base64.getDecoder().decode(pem));
         }
 
         ByteArrayInputStream bais = new ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -1750,7 +1751,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 				
 				
 				// add ca cert
-				String pem = new String(java.util.Base64.getDecoder().decode(certAuthorityData));
+				String pem = new String(Base64.getDecoder().decode(certAuthorityData));
 				ByteArrayInputStream bais = new ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		        CertificateFactory cf = CertificateFactory.getInstance("X.509");
 		        Collection<? extends java.security.cert.Certificate> c = cf.generateCertificates(bais);
@@ -1761,7 +1762,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 		        }
 		        
 		        // add key
-		        pem = new String(java.util.Base64.getDecoder().decode(clientCert));
+		        pem = new String(Base64.getDecoder().decode(clientCert));
 				bais = new ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		        cf = CertificateFactory.getInstance("X.509");
 		        c = cf.generateCertificates(bais);
@@ -1773,7 +1774,7 @@ public class OpenShiftTarget implements UserStoreProviderWithAddGroup,UserStoreP
 		        	i++;
 		        }
 		        
-		        pem = new String(java.util.Base64.getDecoder().decode(clientKey));
+		        pem = new String(Base64.getDecoder().decode(clientKey));
 				bais = new ByteArrayInputStream(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				Object parsed = new org.bouncycastle.openssl.PEMParser(new InputStreamReader(bais)).readObject();
 			    KeyPair pair = new org.bouncycastle.openssl.jcajce.JcaPEMKeyConverter().getKeyPair((org.bouncycastle.openssl.PEMKeyPair)parsed);

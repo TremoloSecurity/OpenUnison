@@ -1793,7 +1793,7 @@ public class ProvisioningEngineImpl implements ProvisioningEngine {
 				compressor.flush();
 				compressor.close();
 				
-				String b64 = new String( org.bouncycastle.util.encoders.Base64.encode(baos.toByteArray()));
+				String b64 = Base64.getEncoder().encodeToString(baos.toByteArray());
 				
 				
 				bm.setText(b64);

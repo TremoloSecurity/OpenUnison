@@ -19,6 +19,7 @@ package com.tremolosecurity.proxy.auth;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Iterator;
 
@@ -29,7 +30,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.apache.logging.log4j.Logger;
-import org.bouncycastle.util.encoders.Base64;
 
 import com.novell.ldap.LDAPAttribute;
 import com.novell.ldap.LDAPEntry;
@@ -92,7 +92,8 @@ public class BasicAuth implements AuthMechanism {
 		
 		
 		basicHdr = basicHdr.substring(basicHdr.indexOf(' ') + 1);
-		String headerVal = new String(Base64.decode(basicHdr));
+		String encodedCredentials = basicHdr.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+		String headerVal = new String(Base64.getDecoder().decode(encodedCredentials));
 		
 		String userName = headerVal.substring(0,headerVal.indexOf(':'));
 		String password = headerVal.substring(headerVal.indexOf(':') + 1);

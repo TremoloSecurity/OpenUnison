@@ -26,6 +26,7 @@ import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Iterator;
 
 import javax.crypto.Cipher;
@@ -34,7 +35,6 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.apache.commons.codec.binary.Hex;
-import org.apache.xml.security.utils.Base64;
 import org.joda.time.DateTime;
 import org.joda.time.DateTimeZone;
 import org.opensaml.core.xml.config.XMLObjectProviderRegistrySupport;
@@ -347,7 +347,7 @@ public  class Saml2Assertion {
 			org.opensaml.xmlsec.signature.X509Certificate cert = new X509CertificateBuilder().buildObject();
 			x509Data.getX509Certificates().add(cert);
 			
-			cert.setValue(new String(java.util.Base64.getEncoder().encode(this.sigCert.getEncoded())));
+			cert.setValue(Base64.getEncoder().encodeToString(this.sigCert.getEncoded()));
 			
 			sigKeyInfo.getX509Datas().add(x509Data);
 			
@@ -563,7 +563,7 @@ public  class Saml2Assertion {
 		org.opensaml.xmlsec.signature.X509Certificate cert = new X509CertificateBuilder().buildObject();
 		x509Data.getX509Certificates().add(cert);
 		
-		cert.setValue(new String(java.util.Base64.getEncoder().encode(this.sigCert.getEncoded())));
+		cert.setValue(Base64.getEncoder().encodeToString(this.sigCert.getEncoded()));
 		
 		sigKeyInfo.getX509Datas().add(x509Data);
 		

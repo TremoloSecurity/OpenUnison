@@ -18,6 +18,7 @@ limitations under the License.
 package com.tremolosecurity.provisioning.customTasks;
 
 import java.io.ByteArrayOutputStream;
+import java.util.Base64;
 import java.util.Map;
 
 import javax.crypto.Cipher;
@@ -25,8 +26,6 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 
 import com.tremolosecurity.util.AesTools;
-import org.apache.commons.net.util.Base64;
-import org.bouncycastle.util.encoders.Base64Encoder;
 
 import com.google.gson.Gson;
 import com.tremolosecurity.config.util.ConfigManager;
@@ -118,7 +117,7 @@ public class CreateOTPKey implements CustomTask {
 
 			
 			json = gson.toJson(token);
-			attrVal = new String(org.bouncycastle.util.encoders.Base64.encode(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+			attrVal = Base64.getEncoder().encodeToString(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 			
 			
 			

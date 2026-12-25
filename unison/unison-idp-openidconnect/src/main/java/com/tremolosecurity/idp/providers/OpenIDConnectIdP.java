@@ -637,7 +637,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 						String azHeader = request.getHeader("Authorization");
 
 						azHeader = azHeader.substring(azHeader.indexOf(' ') + 1).trim();
-						azHeader = new String(org.apache.commons.codec.binary.Base64.decodeBase64(azHeader));
+						azHeader = new String(Base64.getDecoder().decode(azHeader));
 						clientID = azHeader.substring(0, azHeader.indexOf(':'));
 						clientSecret = azHeader.substring(azHeader.indexOf(':') + 1);
 					}
@@ -1568,7 +1568,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 
 		try {
 			lastMileToken = this.inflate(code);
-			lastMileToken = new String(org.bouncycastle.util.encoders.Base64.encode(lastMileToken.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+			lastMileToken = Base64.getEncoder().encodeToString(lastMileToken.getBytes(StandardCharsets.UTF_8));
 		} catch (Exception e) {
 			throw new ServletException("Could not inflate code", e);
 		}
@@ -1664,7 +1664,7 @@ public class OpenIDConnectIdP implements IdentityProvider {
 					throw new IOException("Could not generate code verifier", e);
 				}
 				byte[] encodedhash = digest.digest(codeVerifier.getBytes(StandardCharsets.UTF_8));
-				String s256CodeVerifier = new String(org.apache.commons.codec.binary.Base64.encodeBase64URLSafe(encodedhash));
+				String s256CodeVerifier = Base64.getUrlEncoder().withoutPadding().encodeToString(encodedhash);
 
 				if (!s256CodeVerifier.equals(codeVerifierAttr.getValues().get(0))) {
 					this.sendErrorCode(request, response, 400);
@@ -1922,14 +1922,19 @@ public class OpenIDConnectIdP implements IdentityProvider {
 		compressor.close();
 
 
-		String b64 = new String(org.bouncycastle.util.encoders.Base64.encode(baos.toByteArray()));
+		String b64 = Base64.getEncoder().encodeToString(baos.toByteArray());
 		return b64;
 	}
 
 
 
 	private String inflate(String saml) throws Exception {
-		byte[] compressedData = org.bouncycastle.util.encoders.Base64.decode(saml);
+		byte[] compressedData;
+		try {
+			compressedData = Base64.getDecoder().decode(saml);
+		} catch (IllegalArgumentException e) {
+			compressedData = Base64.getDecoder().decode(saml.replaceAll("[ \t\r\n]", ""));
+		}
 		ByteArrayInputStream bin = new ByteArrayInputStream(compressedData);
 
 		InflaterInputStream decompressor = new InflaterInputStream(bin, new Inflater(true));
@@ -2077,12 +2082,12 @@ public class OpenIDConnectIdP implements IdentityProvider {
 
 		DeflaterOutputStream compressor = new DeflaterOutputStream(baos, new Deflater(Deflater.BEST_COMPRESSION, true));
 
-		compressor.write(org.bouncycastle.util.encoders.Base64.decode(codeToken.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+		compressor.write(Base64.getDecoder().decode(codeToken));
 		compressor.flush();
 		compressor.close();
 
 
-		String b64 = new String(org.bouncycastle.util.encoders.Base64.encode(baos.toByteArray()));
+		String b64 = Base64.getEncoder().encodeToString(baos.toByteArray());
 
 
 		StringBuffer b = new StringBuffer();

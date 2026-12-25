@@ -24,6 +24,7 @@ import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.security.SecureRandom;
 import java.security.spec.AlgorithmParameterSpec;
+import java.util.Base64;
 import java.util.List;
 
 import javax.crypto.Cipher;
@@ -171,11 +172,11 @@ public class LastMile {
 		cipher.init(Cipher.ENCRYPT_MODE, encKey);
 		
 		byte[] encJson = cipher.doFinal(bjson);
-		String base64d = new String(org.bouncycastle.util.encoders.Base64.encode(encJson));
+		String base64d = Base64.getEncoder().encodeToString(encJson);
 		
 		Token token = new Token();
 		token.setEncryptedRequest(base64d);
-		token.setIv(new String(org.bouncycastle.util.encoders.Base64.encode(cipher.getIV())));
+		token.setIv(Base64.getEncoder().encodeToString(cipher.getIV()));
 		
 		
 		
@@ -184,12 +185,21 @@ public class LastMile {
 		
 		
 		byte[] btoken = header.getBytes(java.nio.charset.StandardCharsets.UTF_8);
-		String encHeader = new String(org.bouncycastle.util.encoders.Base64.encode(btoken));
+		String encHeader = Base64.getEncoder().encodeToString(btoken);
 		return encHeader;
 	}
 	
+	private static byte[] decodeBase64(String value) {
+		try {
+			return Base64.getDecoder().decode(value);
+		} catch (IllegalArgumentException e) {
+			// Older decoders accepted folded inputs and XML whitespace.
+			return Base64.getDecoder().decode(value.replaceAll("[ \t\r\n]", ""));
+		}
+	}
+
 	public void loadLastMielToken(String header,SecretKey decrKey) throws Exception {
-		String tokenHeader = new String(org.bouncycastle.util.encoders.Base64.decode(header));
+		String tokenHeader = new String(decodeBase64(header));
 		Gson gson = new Gson();
 		
 		try {
@@ -197,13 +207,13 @@ public class LastMile {
 		} catch ( Exception e) {
 			//If the "equals" is lost, try again
 			StringBuffer b = new StringBuffer();
-			tokenHeader =  b.append(new String(org.bouncycastle.util.encoders.Base64.decode(header))).append('=').toString();
+			tokenHeader =  b.append(new String(decodeBase64(header))).append('=').toString();
 			this.token = gson.fromJson(tokenHeader, Token.class);
 		}
 		
 		
 		
-		byte[] iv = org.bouncycastle.util.encoders.Base64.decode(this.token.getIv());
+		byte[] iv = decodeBase64(this.token.getIv());
 
 
 		AlgorithmParameterSpec spec = null;
@@ -220,7 +230,7 @@ public class LastMile {
 
 		cipher.init(Cipher.DECRYPT_MODE, decrKey,spec);
 	    
-		byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(token.getEncryptedRequest());
+		byte[] encBytes = decodeBase64(token.getEncryptedRequest());
 		String requestToken = new String(cipher.doFinal(encBytes));
 		
 		if (logger.isDebugEnabled()) {

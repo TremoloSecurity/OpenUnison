@@ -18,6 +18,7 @@ package com.tremolosecurity.proxy.auth.webauthn;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 import org.json.simple.JSONArray;
@@ -26,7 +27,6 @@ import org.json.simple.parser.ParseException;
 
 import com.webauthn4j.authenticator.Authenticator;
 import com.webauthn4j.data.client.challenge.DefaultChallenge;
-import com.webauthn4j.util.Base64Util;
 
 public class WebAuthnUserData implements Serializable {
 
@@ -75,7 +75,7 @@ public class WebAuthnUserData implements Serializable {
 	public byte[] serialize() {
 		JSONObject  root = new JSONObject();
 		
-		root.put("id", Base64Util.encodeToString(this.id));
+		root.put("id", Base64.getEncoder().withoutPadding().encodeToString(this.id));
 		root.put("displayName",this.displayName);
 		
 		JSONArray serAuths = new JSONArray();
@@ -94,7 +94,7 @@ public class WebAuthnUserData implements Serializable {
 	public static WebAuthnUserData deserialize(JSONObject root) {
 		WebAuthnUserData ret = new WebAuthnUserData();
 		
-		ret.setId(Base64Util.decode((String) root.get("id")));
+		ret.setId(Base64.getDecoder().decode((String) root.get("id")));
 		ret.setDisplayName((String) root.get("displayName"));
 		
 		JSONArray auths = (JSONArray) root.get("authenticators");

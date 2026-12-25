@@ -26,7 +26,6 @@ import com.tremolosecurity.scalejs.token.cfg.ScaleTokenConfig;
 import com.tremolosecurity.scalejs.token.sdk.TokenLoader;
 import com.tremolosecurity.server.GlobalEntries;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 import org.stringtemplate.v4.ST;
 
@@ -36,6 +35,7 @@ import jakarta.servlet.http.HttpSession;
 import java.net.http.HttpRequest;
 import java.security.cert.CertificateEncodingException;
 import java.security.cert.X509Certificate;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -181,7 +181,7 @@ public class KubectlTokenLoader implements TokenLoader {
             String kubectTemplateLocal = this.kubectlTemplate;
             String winKubCtlLocal = this.kubectlWinUsage;
             if (k8sCert != null) {
-            	templateObjects.put("k8s_b64_cert", new String(Base64.encodeBase64(k8sCert.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+                templateObjects.put("k8s_b64_cert", Base64.getEncoder().encodeToString(k8sCert.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             	templateObjects.put("k8s_newline_cert",k8sCert.replace("\n", "\\n"));
             	templateObjects.put("k8s_newline_cert_win",k8sCert.replace("\n", "`n"));
             } else {
@@ -196,7 +196,7 @@ public class KubectlTokenLoader implements TokenLoader {
             
             
             if (ouCert != null) {
-            	templateObjects.put("ou_b64_cert",new String(Base64.encodeBase64(ouCert.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+                templateObjects.put("ou_b64_cert", Base64.getEncoder().encodeToString(ouCert.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
             	
             } 
             
@@ -236,11 +236,11 @@ public class KubectlTokenLoader implements TokenLoader {
         if (cert == null) {
             return null;
         } else {
-            Base64 encoder = new Base64(64);
+            Base64.Encoder encoder = Base64.getMimeEncoder(64, new byte[] {'\r', '\n'});
             StringBuffer b = new StringBuffer();
             b.append("-----BEGIN CERTIFICATE-----\n");
             try {
-				b.append(encoder.encodeAsString(cert.getEncoded()));
+				b.append(encoder.encodeToString(cert.getEncoded())).append("\r\n");
 			} catch (CertificateEncodingException e) {
                 logger.warn("Could not decode certificate",e);
                 return null;

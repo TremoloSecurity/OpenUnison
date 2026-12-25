@@ -22,6 +22,7 @@ import java.io.ObjectOutputStream;
 import java.io.UnsupportedEncodingException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Map;
 
 import com.tremolosecurity.config.xml.AuthChainType;
@@ -137,7 +138,7 @@ public class CreateSecretQuestionsTask implements CustomTask {
 			baos.close();
 			
 			
-			user.getAttribs().put(this.questionAttr, new Attribute(this.questionAttr,new String(org.bouncycastle.util.encoders.Base64.encode(baos.toByteArray()))));
+			user.getAttribs().put(this.questionAttr, new Attribute(this.questionAttr,Base64.getEncoder().encodeToString(baos.toByteArray())));
 		} catch (Exception e) {
 			throw new ProvisioningException("Could not set answer",e);
 		}

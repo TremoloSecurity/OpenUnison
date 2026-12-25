@@ -21,6 +21,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 
 import jakarta.servlet.ServletContext;
@@ -84,7 +85,7 @@ public class SecretQuestionAuth implements AuthMechanism {
 			throw new ServletException("User " + user.getUserDN() + " does not have secret questions");
 		}
 		
-		byte[] encBytes = org.bouncycastle.util.encoders.Base64.decode(qAttr.getValues().get(0));
+		byte[] encBytes = Base64.getDecoder().decode(qAttr.getValues().get(0).replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", ""));
 		
 		
 		

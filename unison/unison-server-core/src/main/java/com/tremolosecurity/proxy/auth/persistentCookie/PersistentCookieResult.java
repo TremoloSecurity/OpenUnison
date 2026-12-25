@@ -18,6 +18,7 @@ limitations under the License.
 package com.tremolosecurity.proxy.auth.persistentCookie;
 
 import java.net.URISyntaxException;
+import java.util.Base64;
 import java.util.HashSet;
 
 import jakarta.servlet.ServletException;
@@ -25,7 +26,6 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import org.apache.commons.codec.binary.Base64;
 import org.joda.time.DateTime;
 
 import com.tremolosecurity.config.util.ConfigManager;
@@ -119,7 +119,7 @@ public class PersistentCookieResult implements CustomResult {
 			
 			Object sessionID = request.getAttribute("jakarta.servlet.request.ssl_session_id");
 			if (sessionID instanceof byte[]) {
-				sessionID = new String(Base64.encodeBase64((byte[]) sessionID));
+				sessionID = Base64.getEncoder().encodeToString((byte[]) sessionID);
 			}
 			
 			lastmile.getAttributes().add(new Attribute("SSL_SESSION_ID",(String) sessionID));

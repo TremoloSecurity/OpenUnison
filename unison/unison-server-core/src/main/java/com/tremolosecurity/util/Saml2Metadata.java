@@ -18,7 +18,7 @@ package com.tremolosecurity.util;
 import java.security.KeyStore;
 import java.security.SecureRandom;
 import java.util.ArrayList;
-import org.apache.xml.security.utils.Base64;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -122,6 +122,8 @@ public class Saml2Metadata {
 		sd.setWantAuthnRequestsSigned(params.containsKey("requireSignedAuthn") && params.get("requireSignedAuthn").get(0).equalsIgnoreCase("true"));
 		
 		KeyDescriptorBuilder kdb = new KeyDescriptorBuilder();
+		Base64.Encoder certificateEncoder = org.apache.xml.security.utils.XMLUtils.ignoreLineBreaks()
+				? Base64.getEncoder() : Base64.getMimeEncoder();
 		
 		if (params.get("encKey") != null && ! params.get("encKey").isEmpty() && (ks.getCertificate(params.get("encKey").get(0)) != null)) {
 			KeyDescriptor kd = kdb.buildObject();
@@ -133,7 +135,7 @@ public class Saml2Metadata {
 			X509Data x509 = x509b.buildObject();
 			X509CertificateBuilder certb = new X509CertificateBuilder();
 			org.opensaml.xmlsec.signature.X509Certificate cert = certb.buildObject();
-			cert.setValue(Base64.encode(ks.getCertificate(params.get("encKey").get(0)).getEncoded()));
+			cert.setValue(certificateEncoder.encodeToString(ks.getCertificate(params.get("encKey").get(0)).getEncoded()));
 			x509.getX509Certificates().add(cert);
 			ki.getX509Datas().add(x509);
 			kd.setKeyInfo(ki);
@@ -151,7 +153,7 @@ public class Saml2Metadata {
 			X509Data x509 = x509b.buildObject();
 			X509CertificateBuilder certb = new X509CertificateBuilder();
 			org.opensaml.xmlsec.signature.X509Certificate cert = certb.buildObject();
-			cert.setValue(Base64.encode(ks.getCertificate(params.get("sigKey").get(0)).getEncoded()));
+			cert.setValue(certificateEncoder.encodeToString(ks.getCertificate(params.get("sigKey").get(0)).getEncoded()));
 			x509.getX509Certificates().add(cert);
 			ki.getX509Datas().add(x509);
 			kd.setKeyInfo(ki);

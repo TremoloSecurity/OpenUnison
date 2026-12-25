@@ -35,11 +35,11 @@ import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.interfaces.RSAPublicKey;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.log4j.Logger;
 import org.jose4j.lang.JoseException;
 import org.json.simple.JSONObject;
@@ -290,7 +290,7 @@ public class CreateGithubRepo implements CustomTask {
 				generator.initialize(4096);
 				KeyPair keyPair = generator.genKeyPair();
 				String sshPubKey = "ssh-rsa "
-						+ Base64.encodeBase64String(encodePublicKey((RSAPublicKey) keyPair.getPublic()))
+						+ Base64.getEncoder().encodeToString(encodePublicKey((RSAPublicKey) keyPair.getPublic()))
 						+ " openunison-deploy-key";
 	
 				ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -313,7 +313,7 @@ public class CreateGithubRepo implements CustomTask {
 				
 				
 
-				String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				String base64PrivKey = Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				request.put("base64SshPrivateKey", base64PrivKey);
 
 				
@@ -366,7 +366,7 @@ public class CreateGithubRepo implements CustomTask {
 
 	private void createInitialDeploymentKey(User user, Map<String, Object> request, String lTargetName, String lName, String lWebHookUrl, GHRepository repo, int approvalID, Workflow workflow, GitHubProvider github) throws IOException, ProvisioningException {
 		String webhookToken = new GenPasswd(50).getPassword();
-		String b64WebhookToken = java.util.Base64.getEncoder().encodeToString(webhookToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		String b64WebhookToken = Base64.getEncoder().encodeToString(webhookToken.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		String webhookSecretRequestName = "github.webhook.secret." + lTargetName + "." + lName;
 		request.put(webhookSecretRequestName,webhookToken);
 		request.put("b64" + webhookSecretRequestName,b64WebhookToken);

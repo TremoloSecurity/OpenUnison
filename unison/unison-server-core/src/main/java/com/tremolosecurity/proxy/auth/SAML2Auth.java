@@ -58,10 +58,8 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.codec.binary.Hex;
 import org.apache.logging.log4j.Logger;
-import org.apache.xml.security.exceptions.Base64DecodingException;
 import org.joda.time.DateTime;
 import org.opensaml.core.config.InitializationException;
 import org.opensaml.core.config.InitializationService;
@@ -427,7 +425,7 @@ public class SAML2Auth implements AuthMechanism {
 				
 				
 				
-				String b64 = new String( Base64.encodeBase64(baos.toByteArray()));
+				String b64 = Base64.getEncoder().encodeToString(baos.toByteArray());
 				StringBuffer redirURL = new StringBuffer();
 				StringBuffer query = new StringBuffer();
 				
@@ -458,7 +456,7 @@ public class SAML2Auth implements AuthMechanism {
 					
 					signer.initSign(cfgMgr.getPrivateKey(spSigKey));
 					signer.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-					String base64Sig = new String(Base64.encodeBase64(signer.sign()));
+					String base64Sig = Base64.getEncoder().encodeToString(signer.sign());
 					query.append("&Signature=").append(URLEncoder.encode(base64Sig,java.nio.charset.StandardCharsets.UTF_8));
 				}
 				
@@ -482,9 +480,7 @@ public class SAML2Auth implements AuthMechanism {
 				}
 				
 				
-				/*String b64 = new String(
-						org.apache.directory.shared.ldap.util.Base64
-								.encode(bxml));
+				/*String b64 = Base64.getEncoder().encodeToString(bxml);
 
 				req.setAttribute("postaction", postAuthnReqTo);
 				req.setAttribute("postdata", b64);
@@ -521,7 +517,7 @@ public class SAML2Auth implements AuthMechanism {
 		}
 
 		String encodedSignature = values.item(0).getTextContent();
-		byte[] signatureBytes = Base64.decodeBase64(encodedSignature);
+		byte[] signatureBytes = decodeSamlBase64(encodedSignature);
 
 
 		byte[] digest = MessageDigest.getInstance("SHA-256")
@@ -641,7 +637,7 @@ public class SAML2Auth implements AuthMechanism {
 		String samlResp = req.getParameter("SAMLResponse");
 		String xml = null;
 		
-		xml = new String(Base64.decodeBase64(samlResp), java.nio.charset.StandardCharsets.UTF_8);
+		xml = new String(decodeSamlBase64(samlResp), java.nio.charset.StandardCharsets.UTF_8);
 		
 
 		
@@ -1519,7 +1515,7 @@ public class SAML2Auth implements AuthMechanism {
 				sigv.initVerify(cert.getPublicKey());
 				sigv.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				
-				if (sigv.verify(Base64.decodeBase64(authnSig.getBytes(java.nio.charset.StandardCharsets.UTF_8)))) {
+				if (sigv.verify(decodeSamlBase64(authnSig))) {
 					validated = true;
 				}
 			}
@@ -1713,7 +1709,7 @@ public class SAML2Auth implements AuthMechanism {
 				sigv.initVerify(cert.getPublicKey());
 				sigv.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				
-				if (sigv.verify(Base64.decodeBase64(authnSig.getBytes(java.nio.charset.StandardCharsets.UTF_8)))) {
+				if (sigv.verify(decodeSamlBase64(authnSig))) {
 					validated = true;
 				}
 			}
@@ -1737,8 +1733,14 @@ public class SAML2Auth implements AuthMechanism {
 		return null;
 	}
 	
+	private static byte[] decodeSamlBase64(String value) {
+		String normalized = value.replace('-', '+').replace('_', '/')
+				.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+		return Base64.getMimeDecoder().decode(normalized);
+	}
+
 	private String inflate(String saml) throws Exception {
-		byte[] compressedData = Base64.decodeBase64(saml);
+		byte[] compressedData = decodeSamlBase64(saml);
 		ByteArrayInputStream bin = new ByteArrayInputStream(compressedData);
 		
 		InflaterInputStream decompressor  = new InflaterInputStream(bin,new Inflater(true));

@@ -17,6 +17,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -368,8 +369,7 @@ public class K8sSessionStore implements OidcSessionStore {
 		
 		
 		
-		String b64 = new String( org.bouncycastle.util.encoders.Base64.encode(baos.toByteArray()));
-		return b64;
+		return Base64.getEncoder().encodeToString(baos.toByteArray());
 	}
 
 	@Override
@@ -501,7 +501,8 @@ public class K8sSessionStore implements OidcSessionStore {
 	
 	
 	private String inflate(String saml) throws Exception {
-		byte[] compressedData = org.bouncycastle.util.encoders.Base64.decode(saml);
+		String encoded = saml.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+		byte[] compressedData = Base64.getDecoder().decode(encoded);
 		ByteArrayInputStream bin = new ByteArrayInputStream(compressedData);
 		
 		InflaterInputStream decompressor  = new InflaterInputStream(bin,new Inflater(true));

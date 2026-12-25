@@ -95,7 +95,6 @@ import com.webauthn4j.data.client.challenge.DefaultChallenge;
 import com.webauthn4j.data.extension.client.AuthenticationExtensionsClientInputs;
 import com.webauthn4j.data.extension.client.RegistrationExtensionClientInput;
 import com.webauthn4j.server.ServerProperty;
-import com.webauthn4j.util.Base64UrlUtil;
 import com.webauthn4j.util.exception.WebAuthnException;
 
 import com.webauthn4j.verifier.exception.VerificationException;
@@ -145,7 +144,7 @@ public class WebAuthnRegistration implements HttpFilter {
 				
 		        Challenge challenge = new DefaultChallenge();
 		        CborConverter cbor = oc.getCborConverter();
-		        String b64UrlChallenge = Base64UrlUtil.encodeToString(challenge.getValue());
+		        String b64UrlChallenge = Base64.getUrlEncoder().withoutPadding().encodeToString(challenge.getValue());
 		        
 		        
 		        AuthenticatorSelectionCriteria authenticatorSelectionCriteria =

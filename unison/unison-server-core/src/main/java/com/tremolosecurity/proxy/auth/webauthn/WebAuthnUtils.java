@@ -19,6 +19,7 @@ import java.io.*;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.zip.Deflater;
@@ -34,7 +35,6 @@ import com.tremolosecurity.util.AesTools;
 import com.tremolosecurity.util.JsonTools;
 import jakarta.servlet.ServletException;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.log4j.Logger;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -87,12 +87,12 @@ public class WebAuthnUtils {
 		compressor.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		compressor.flush();
 		compressor.close();
-		String base64encoded = java.util.Base64.getUrlEncoder().encodeToString(baos.toByteArray());
+		String base64encoded = Base64.getUrlEncoder().encodeToString(baos.toByteArray());
 		return base64encoded;
 	}
 
 	public static ServerPropertyHolder decryptServerProperties(String base64encoded,String keyName) throws ProvisioningException, IOException {
-		InflaterInputStream inflater = new InflaterInputStream(new ByteArrayInputStream(java.util.Base64.getUrlDecoder().decode(base64encoded)),new Inflater(true));
+		InflaterInputStream inflater = new InflaterInputStream(new ByteArrayInputStream(Base64.getUrlDecoder().decode(base64encoded)),new Inflater(true));
 		String json = new String(inflater.readAllBytes());
 		EncryptedMessage msg = gson.fromJson(json, EncryptedMessage.class);
 
@@ -148,7 +148,7 @@ public class WebAuthnUtils {
 		
 		
 		
-		String b64 = new String( java.util.Base64.getEncoder().encodeToString(baos.toByteArray()));
+		String b64 = Base64.getEncoder().encodeToString(baos.toByteArray());
 		
 		userData.getAttribs().put(challengeStoreAttribute, new Attribute(challengeStoreAttribute,b64));
 		
@@ -162,10 +162,7 @@ public class WebAuthnUtils {
 		tu.getAttributes().add(new Attribute(challengeStoreAttribute,b64));
 		
 		if (credentialIdAttribute != null && newAuthentictor != null) {
-			String b64url = java.util.Base64.getUrlEncoder().encodeToString(newAuthentictor.getAttestedCredentialData().getCredentialId());
-			while (b64url.charAt(b64url.length() - 1) == '=') {
-				b64url = b64url.substring(0,b64url.length() - 1);
-			}
+			String b64url = Base64.getUrlEncoder().withoutPadding().encodeToString(newAuthentictor.getAttestedCredentialData().getCredentialId());
 			tu.getAttributes().add(new Attribute(credentialIdAttribute,b64url));
 		}
 		
@@ -218,7 +215,9 @@ public class WebAuthnUtils {
 	}
 	
 	private static String inflate(String saml) throws Exception {
-		byte[] compressedData = Base64.decodeBase64(saml);
+		String normalized = saml.replace('-', '+').replace('_', '/')
+				.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+		byte[] compressedData = Base64.getMimeDecoder().decode(normalized);
 		ByteArrayInputStream bin = new ByteArrayInputStream(compressedData);
 		
 		InflaterInputStream decompressor  = new InflaterInputStream(bin,new Inflater(true));

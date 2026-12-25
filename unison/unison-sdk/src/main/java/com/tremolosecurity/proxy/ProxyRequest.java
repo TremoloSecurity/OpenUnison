@@ -45,7 +45,6 @@ import org.apache.logging.log4j.Logger;
 
 import com.tremolosecurity.util.NVP;
 
-import jcifs.util.Base64;
 
 public class ProxyRequest extends HttpServletRequestWrapper {
 	

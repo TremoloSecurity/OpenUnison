@@ -38,7 +38,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.http.client.config.CookieSpecs;
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -381,7 +380,7 @@ public class OpenIDConnectAuthMech implements AuthMechanism {
 					throw new IOException("Could not generate code verifier",e);
 				}
 				byte[] encodedhash = digest.digest(codeVerifier.getBytes(StandardCharsets.UTF_8));
-				String s256CodeVerifier = new String(Base64.encodeBase64URLSafe(encodedhash));
+				String s256CodeVerifier = Base64.getUrlEncoder().withoutPadding().encodeToString(encodedhash);
 				redirToSend.append("&code_challenge=").append(s256CodeVerifier)
 				           .append("&code_challenge_method=S256");
 			}
@@ -458,7 +457,7 @@ public class OpenIDConnectAuthMech implements AuthMechanism {
 				if (secret == null || secret.isEmpty()) {
 					rb.addParameter("client_id", clientid);
 				} else {
-					String headerToken = new String(java.util.Base64.getEncoder().encode(String.format("%s:%s",clientid,secret).getBytes(StandardCharsets.UTF_8)));
+					String headerToken = Base64.getEncoder().encodeToString(String.format("%s:%s",clientid,secret).getBytes(StandardCharsets.UTF_8));
 					String headerVal = String.format("Basic %s", headerToken);
 					rb.addHeader("Authorization", headerVal);
 				}

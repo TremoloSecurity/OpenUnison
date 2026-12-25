@@ -19,6 +19,7 @@ package com.tremolosecurity.proxy.auth.persistentCookie;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -34,7 +35,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 
 import com.novell.ldap.LDAPAttribute;
@@ -198,7 +198,7 @@ public class PersistentCookie implements AuthMechanism {
 				
 				Object sessionID = request.getAttribute("jakarta.servlet.request.ssl_session_id");
 				if (sessionID instanceof byte[]) {
-					sessionID = new String(Base64.encodeBase64((byte[]) sessionID));
+					sessionID = Base64.getEncoder().encodeToString((byte[]) sessionID);
 				}
 				
 				

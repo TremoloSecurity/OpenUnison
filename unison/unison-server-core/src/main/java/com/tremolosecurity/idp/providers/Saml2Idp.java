@@ -31,6 +31,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.Signature;
 import java.security.SignatureException;
+import java.util.Base64;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -50,7 +51,6 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 import org.opensaml.core.config.InitializationException;
 import org.opensaml.core.config.InitializationService;
@@ -356,7 +356,7 @@ public class Saml2Idp implements IdentityProvider {
 			HttpServletResponse response, DocumentBuilder builder)
 			throws ServletException {
 		try {
-			String saml = new String(Base64.decodeBase64(request.getParameter("SAMLRequest")));
+			String saml = new String(decodeSamlBase64(request.getParameter("SAMLRequest")));
 			if (logger.isDebugEnabled()) {
 				logger.debug(saml);
 			}
@@ -507,7 +507,7 @@ public class Saml2Idp implements IdentityProvider {
 				sigv.initVerify(cert.getPublicKey());
 				sigv.update(query.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				
-				if (! sigv.verify(Base64.decodeBase64(authnSig.getBytes(java.nio.charset.StandardCharsets.UTF_8)))) {
+				if (! sigv.verify(decodeSamlBase64(authnSig))) {
 					throw new Exception("Signature verification failed");
 				}
 				
@@ -645,8 +645,14 @@ public class Saml2Idp implements IdentityProvider {
 	
 
 
+	private static byte[] decodeSamlBase64(String value) {
+		String normalized = value.replace('-', '+').replace('_', '/')
+				.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+		return Base64.getMimeDecoder().decode(normalized);
+	}
+
 	private String inflate(String saml) throws Exception {
-		byte[] compressedData = Base64.decodeBase64(saml);
+		byte[] compressedData = decodeSamlBase64(saml);
 		ByteArrayInputStream bin = new ByteArrayInputStream(compressedData);
 		
 		InflaterInputStream decompressor  = new InflaterInputStream(bin,new Inflater(true));
@@ -852,7 +858,7 @@ public class Saml2Idp implements IdentityProvider {
 			logger.debug(respXML);
 		}
 		
-		String base64 = Base64.encodeBase64String(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		String base64 = Base64.getEncoder().encodeToString(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		
 		request.setAttribute("postdata", base64);
 		request.setAttribute("postaction", transaction.postToURL);
@@ -945,7 +951,7 @@ public class Saml2Idp implements IdentityProvider {
 			logger.debug(respXML);
 		}
 		
-		String base64 = Base64.encodeBase64String(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		String base64 = Base64.getEncoder().encodeToString(respXML.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		
 		request.setAttribute("postdata", base64);
 		request.setAttribute("postaction", transaction.postToURL);

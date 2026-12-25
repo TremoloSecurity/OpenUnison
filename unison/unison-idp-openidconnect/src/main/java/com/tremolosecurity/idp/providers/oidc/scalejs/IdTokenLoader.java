@@ -26,7 +26,6 @@ import com.tremolosecurity.scalejs.token.cfg.ScaleTokenConfig;
 import com.tremolosecurity.scalejs.token.sdk.TokenLoader;
 import com.tremolosecurity.server.GlobalEntries;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 import org.stringtemplate.v4.ST;
 

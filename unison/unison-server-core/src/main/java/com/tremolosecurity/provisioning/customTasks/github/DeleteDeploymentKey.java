@@ -34,7 +34,6 @@ import java.security.interfaces.RSAPublicKey;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.log4j.Logger;
 import org.jose4j.lang.JoseException;
 import org.json.simple.JSONObject;

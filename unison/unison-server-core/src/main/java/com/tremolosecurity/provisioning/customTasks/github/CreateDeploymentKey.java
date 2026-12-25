@@ -33,10 +33,10 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.interfaces.RSAPublicKey;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.log4j.Logger;
 
 import org.jose4j.lang.JoseException;
@@ -160,7 +160,7 @@ public class CreateDeploymentKey implements CustomTask {
 				generator.initialize(4096);
 				KeyPair keyPair = generator.genKeyPair();
 				String sshPubKey = "ssh-rsa "
-						+ Base64.encodeBase64String(encodePublicKey((RSAPublicKey) keyPair.getPublic()))
+						+ Base64.getEncoder().encodeToString(encodePublicKey((RSAPublicKey) keyPair.getPublic()))
 						+ " " + localLabel;
 		
 				ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -173,7 +173,7 @@ public class CreateDeploymentKey implements CustomTask {
 				createWriteableKey(github.getOrgName(),localRepo,github,localLabel,sshPubKey,lTargetName,approvalID,workflow,this.makeWriteable);
 				
 
-				String base64PrivKey = java.util.Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				String base64PrivKey = Base64.getEncoder().encodeToString(pem.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 				request.put(privateKeyRequestName, base64PrivKey);
 				request.put(this.privateKeyRequestNamePT,pem);
 

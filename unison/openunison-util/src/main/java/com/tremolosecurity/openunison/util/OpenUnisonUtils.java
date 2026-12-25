@@ -48,6 +48,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -86,10 +87,7 @@ import org.apache.commons.cli.Options;
 import org.apache.commons.codec.binary.Hex;
 import org.apache.logging.log4j.Logger;
 
-import org.apache.xml.security.exceptions.Base64DecodingException;
-import org.apache.xml.security.utils.Base64;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.cryptacular.codec.Base64Decoder;
 import org.opensaml.saml.saml2.core.impl.AuthnRequestMarshaller;
 import org.opensaml.saml.saml2.metadata.AssertionConsumerService;
 import org.opensaml.saml.saml2.metadata.EntityDescriptor;
@@ -153,6 +151,22 @@ import com.tremolosecurity.proxy.util.OpenSAMLUtils;
 public class OpenUnisonUtils {
 
 	static Logger logger;
+
+	private static String encodeXmlBase64(byte[] value) {
+		Base64.Encoder encoder = org.apache.xml.security.utils.XMLUtils.ignoreLineBreaks()
+				? Base64.getEncoder()
+				: Base64.getMimeEncoder();
+		return encoder.encodeToString(value);
+	}
+
+	private static byte[] decodeXmlBase64(String value) {
+		String unwrapped = value.replace(" ", "").replace("\t", "").replace("\r", "").replace("\n", "");
+		byte[] decoded = Base64.getDecoder().decode(unwrapped);
+		if (!Base64.getEncoder().encodeToString(decoded).equals(unwrapped)) {
+			throw new IllegalArgumentException("Invalid padded Base64 value");
+		}
+		return decoded;
+	}
 	
 	public static void main(String[] args) throws Exception {
 		
@@ -347,12 +361,12 @@ public class OpenUnisonUtils {
 		
 	}
 
-	private static void importSecreyKey(Options options, CommandLine cmd, TremoloType tt, KeyStore ks, String ksPath) throws KeyStoreException, Base64DecodingException, NoSuchAlgorithmException, CertificateException, FileNotFoundException, IOException {
+	private static void importSecreyKey(Options options, CommandLine cmd, TremoloType tt, KeyStore ks, String ksPath) throws KeyStoreException, NoSuchAlgorithmException, CertificateException, FileNotFoundException, IOException {
 		String alias = loadOption(cmd,"alias",options);
 		logger.info("importing to " + alias);
 		String base64Key = loadOption(cmd,"secretkey",options);
 		
-		SecretKey sc = new SecretKeySpec(Base64.decode(base64Key),"AES");
+		SecretKey sc = new SecretKeySpec(decodeXmlBase64(base64Key),"AES");
 		
 		ks.setKeyEntry(alias, sc, tt.getKeyStorePassword().toCharArray(), null);
 		ks.store(new FileOutputStream(ksPath), tt.getKeyStorePassword().toCharArray());
@@ -432,7 +446,7 @@ public class OpenUnisonUtils {
 			X509Data x509 = x509b.buildObject();
 			X509CertificateBuilder certb = new X509CertificateBuilder();
 			org.opensaml.xmlsec.signature.X509Certificate cert = certb.buildObject();
-			cert.setValue(Base64.encode(ks.getCertificate(params.get("encKey").get(0)).getEncoded()));
+			cert.setValue(encodeXmlBase64(ks.getCertificate(params.get("encKey").get(0)).getEncoded()));
 			x509.getX509Certificates().add(cert);
 			ki.getX509Datas().add(x509);
 			kd.setKeyInfo(ki);
@@ -450,7 +464,7 @@ public class OpenUnisonUtils {
 			X509Data x509 = x509b.buildObject();
 			X509CertificateBuilder certb = new X509CertificateBuilder();
 			org.opensaml.xmlsec.signature.X509Certificate cert = certb.buildObject();
-			cert.setValue(Base64.encode(ks.getCertificate(params.get("sigKey").get(0)).getEncoded()));
+			cert.setValue(encodeXmlBase64(ks.getCertificate(params.get("sigKey").get(0)).getEncoded()));
 			x509.getX509Certificates().add(cert);
 			ki.getX509Datas().add(x509);
 			kd.setKeyInfo(ki);
@@ -526,7 +540,7 @@ public class OpenUnisonUtils {
 	private static void importIdpMetadata(Options options, CommandLine cmd, String unisonXMLFile, TremoloType ttRead,
 			TremoloType ttWrite, String ksPath, KeyStore ks)
 					throws ParserConfigurationException, SAXException, IOException, FileNotFoundException,
-					UnmarshallingException, Exception, Base64DecodingException, CertificateException, KeyStoreException,
+					UnmarshallingException, Exception, CertificateException, KeyStoreException,
 					NoSuchAlgorithmException, JAXBException, PropertyException {
 		logger.info("Import SP Metadata into the IdP");
 		
@@ -630,7 +644,7 @@ public class OpenUnisonUtils {
 				String base64 = kd.getKeyInfo().getX509Datas().get(0).getX509Certificates().get(0).getValue();
 				String name = "verify-" + ed.getEntityID() + "-sp-sig";
 				
-				ByteArrayInputStream bais = new ByteArrayInputStream(Base64.decode(base64));
+				ByteArrayInputStream bais = new ByteArrayInputStream(decodeXmlBase64(base64));
 				CertificateFactory cf = CertificateFactory.getInstance("X.509");
 				Collection<? extends Certificate> c = cf.generateCertificates(bais);
 				
@@ -657,7 +671,7 @@ public class OpenUnisonUtils {
 				String base64 = kd.getKeyInfo().getX509Datas().get(0).getX509Certificates().get(0).getValue();
 				String name = "verify-" + ed.getEntityID() + "-sp-enc";
 				
-				ByteArrayInputStream bais = new ByteArrayInputStream(Base64.decode(base64));
+				ByteArrayInputStream bais = new ByteArrayInputStream(decodeXmlBase64(base64));
 				CertificateFactory cf = CertificateFactory.getInstance("X.509");
 				Collection<? extends Certificate> c = cf.generateCertificates(bais);
 				
@@ -729,7 +743,7 @@ public class OpenUnisonUtils {
 			NoSuchAlgorithmException, UnrecoverableKeyException {
 		String alias = loadOption(cmd,"alias",options);
 		SecretKey key = (SecretKey) ks.getKey(alias, tt.getKeyStorePassword().toCharArray());
-		String val = Base64.encode(key.getEncoded());
+		String val = encodeXmlBase64(key.getEncoded());
 		logger.info(val);
 	}
 
@@ -841,7 +855,7 @@ public class OpenUnisonUtils {
 			X509Data x509 = x509b.buildObject();
 			X509CertificateBuilder certb = new X509CertificateBuilder();
 			org.opensaml.xmlsec.signature.X509Certificate cert = certb.buildObject();
-			cert.setValue(new String(Base64.encode(certFromKS.getEncoded())));
+			cert.setValue(encodeXmlBase64(certFromKS.getEncoded()));
 			x509.getX509Certificates().add(cert);
 			ki.getX509Datas().add(x509);
 			kd.setKeyInfo(ki);
@@ -870,7 +884,7 @@ public class OpenUnisonUtils {
 			X509Data x509 = x509b.buildObject();
 			X509CertificateBuilder certb = new X509CertificateBuilder();
 			org.opensaml.xmlsec.signature.X509Certificate cert = certb.buildObject();
-			cert.setValue(new String(Base64.encode(certFromKS.getEncoded())));
+			cert.setValue(encodeXmlBase64(certFromKS.getEncoded()));
 			x509.getX509Certificates().add(cert);
 			ki.getX509Datas().add(x509);
 			kd.setKeyInfo(ki);
@@ -893,7 +907,7 @@ public class OpenUnisonUtils {
 
 	private static void importMetaData(Options options, CommandLine cmd,
 			String unisonXMLFile, TremoloType ttRead, TremoloType ttWrite, String ksPath, KeyStore ks)
-			throws Exception, Base64DecodingException, CertificateException,
+			throws Exception, CertificateException,
 			KeyStoreException, IOException, NoSuchAlgorithmException,
 			FileNotFoundException, JAXBException, PropertyException {
 		logger.info("Finding mechanism...");
@@ -1002,8 +1016,7 @@ public class OpenUnisonUtils {
 
 	private static void importMetaData(KeyStore ks, EntityDescriptor ed,
 			IDPSSODescriptor idp, AuthMechType currentMechanism,
-			HashMap<String, ParamWithValueType> params) throws Base64DecodingException,
-			CertificateException, KeyStoreException {
+			HashMap<String, ParamWithValueType> params) throws CertificateException, KeyStoreException {
 		setProperty("entityID",ed.getEntityID(),params,currentMechanism);
 		setProperty("entityID",ed.getEntityID(),params,currentMechanism);
 		
@@ -1031,7 +1044,7 @@ public class OpenUnisonUtils {
 				String name = "verify-" + ed.getEntityID() + "-idp-sig";
 
 				
-				ByteArrayInputStream bais = new ByteArrayInputStream(Base64.decode(base64));
+				ByteArrayInputStream bais = new ByteArrayInputStream(decodeXmlBase64(base64));
 				CertificateFactory cf = CertificateFactory.getInstance("X.509");
 				Collection<? extends Certificate> c = cf.generateCertificates(bais);
 				
