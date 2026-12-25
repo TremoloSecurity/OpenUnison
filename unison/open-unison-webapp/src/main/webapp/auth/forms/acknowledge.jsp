@@ -15,6 +15,7 @@ limitations under the License.
  -->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" import="java.util.*,com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"%>
+<%@ page import="org.owasp.encoder.Encode" %>
     
 <%
 RequestHolder reqHolder = ((AuthController) session.getAttribute(ProxyConstants.AUTH_CTL)).getHolder();
@@ -74,13 +75,13 @@ if (reqHolder != null) {
           
           <div class="row row-cols-2">
             <div class="col">
-              <form action="<%= session.getAttribute("TREMOLO_AUTH_URI") %>" method="post">
+              <form action="<%= Encode.forHtmlAttribute(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>" method="post">
 				<input type="hidden" name="acknowledge"  value="yes" />
               	<button type="submit" name="acknowledge-yes" id="acknowledge-yes" class="btn btn-primary btn-block" data-mdb-ripple-init>Yes</button>
               </form>
             </div>
             <div class="col">
-              <form action="<%= session.getAttribute("TREMOLO_AUTH_URI") %>" method="post">
+              <form action="<%= Encode.forHtmlAttribute(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>" method="post">
 				<input type="hidden" name="acknowledge"  value="no" />
               	<button type="submit" name="acknowledge-no" id="acknowledge-no" class="btn btn-secondary btn-block" data-mdb-ripple-init>No</button>
               </form>

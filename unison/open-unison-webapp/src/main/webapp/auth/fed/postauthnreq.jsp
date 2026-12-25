@@ -16,6 +16,7 @@ limitations under the License.
  -->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
+<%@ page import="org.owasp.encoder.Encode" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -23,8 +24,8 @@ limitations under the License.
 <title>Insert title here</title>
 </head>
 <body onload="document.forms[0].submit()">
-<form method="post" action="<%= request.getAttribute("postaction") %>">
-<input name="SAMLRequest" value="<%= request.getAttribute("postdata") %>" type="hidden"/>
+<form method="post" action="<%= Encode.forHtmlAttribute(String.valueOf(request.getAttribute("postaction"))) %>">
+<input name="SAMLRequest" value="<%= Encode.forHtmlAttribute(String.valueOf(request.getAttribute("postdata"))) %>" type="hidden"/>
 </form>
 </body>
 </html>

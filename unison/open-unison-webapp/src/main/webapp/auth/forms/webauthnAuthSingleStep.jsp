@@ -16,6 +16,7 @@ limitations under the License.
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"
 	import="java.util.*,com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"%>
+<%@ page import="org.owasp.encoder.Encode" %>
 <!DOCTYPE html>
 <html lang="en">
 <%
@@ -50,11 +51,11 @@ if (reqHolder != null) {
       style="background-color: #AC1622;">
 
     </div>
-    <form class="col vh-100 col-md-7 col-lg-6 col-xl-4 d-inline-block d-flex align-items-center " method="post" action="<%= session.getAttribute("TREMOLO_AUTH_URI") %>" id="webauthnResponseForm">
+    <form class="col vh-100 col-md-7 col-lg-6 col-xl-4 d-inline-block d-flex align-items-center " method="post" action="<%= Encode.forHtmlAttribute(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>" id="webauthnResponseForm">
       <div class="container">
         <div class="bg-white rounded shadow-5-strong p-5" >
           <div class="row row-cols-1  ">
-            <div class="col text-center"><img src="<%= auth %>images/ts_logo.png" class="center-block" /></div>
+            <div class="col text-center"><img src="<%= Encode.forHtmlAttribute(auth) %>images/ts_logo.png" class="center-block" /></div>
 
           </div>
           <div class="row row-cols-1">
@@ -153,7 +154,7 @@ function loginClick() {
 function doAuthentication() {
 	
 	var xhr = new XMLHttpRequest();
-    xhr.open('GET', "<%= session.getAttribute("TREMOLO_AUTH_URI") %>?requestOptions=true", true);
+    xhr.open('GET', "<%= Encode.forJavaScriptBlock(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>?requestOptions=true", true);
     xhr.responseType = 'json';
     
     xhr.onload = function() {
@@ -207,7 +208,7 @@ function doAuthentication() {
         	    
         	    
         	    var postAuth = new XMLHttpRequest();
-        	    postAuth.open('POST',"<%= session.getAttribute("TREMOLO_AUTH_URI") %>", true);
+                postAuth.open('POST',"<%= Encode.forJavaScriptBlock(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>", true);
         	    postAuth.setRequestHeader("Content-Type","application/json; charset=UTF-8");
         	    postAuth.onload = function() {
         	    	if (postAuth.status == 200) {

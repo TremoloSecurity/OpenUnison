@@ -16,6 +16,7 @@ limitations under the License.
  -->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" import="com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"%>
+<%@ page import="org.owasp.encoder.Encode" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
 <%
@@ -39,13 +40,13 @@ limitations under the License.
 <body>
 
 
-			<form  role="form" action="<%= session.getAttribute("TREMOLO_AUTH_URI") %>" method="post">
+			<form  role="form" action="<%= Encode.forHtmlAttribute(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>" method="post">
 				<input class="form-control" placeholder="User Name"  type="text" id="user" name="user"  />
 <br/>
         <input  class="form-control" placeholder="Password"  type="password" id="pwd" name="pwd" />
 <br/>
         <button class="btn btn-lg btn-danger btn-block" type="submit" name="submit" id="submit">Sign in</button>
-        <input type="hidden" name="target" id="target" value="<%= targetURL %>" />
+        <input type="hidden" name="target" id="target" value="<%= Encode.forHtmlAttribute(targetURL) %>" />
       </form>
 
 </body>

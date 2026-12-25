@@ -16,6 +16,7 @@ limitations under the License.
  -->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" import="com.tremolosecurity.proxy.auth.*,com.tremolosecurity.idp.providers.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"%>
+<%@ page import="org.owasp.encoder.Encode" %>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
 <%
@@ -85,9 +86,9 @@ limitations under the License.
 			<script>
 				
 				Duo.init({
-				  'host': '<%= request.getAttribute("duo.apihost") %>',
-				  'sig_request': '<%= signedReq %>',
-				  'post_action': '<%= session.getAttribute("TREMOLO_AUTH_URI") %>'
+				  'host': '<%= Encode.forJavaScriptBlock(String.valueOf(request.getAttribute("duo.apihost"))) %>',
+				  'sig_request': '<%= Encode.forJavaScriptBlock(signedReq) %>',
+				  'post_action': '<%= Encode.forJavaScriptBlock(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>'
 				});
 			  </script>
 </div>

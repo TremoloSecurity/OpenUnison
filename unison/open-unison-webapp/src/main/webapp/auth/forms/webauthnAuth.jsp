@@ -15,6 +15,7 @@ limitations under the License.
  -->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" import="java.util.*,com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"%>
+<%@ page import="org.owasp.encoder.Encode" %>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -74,7 +75,7 @@ if (reqHolder != null) {
             <div class="col">
               <button type="button" id="login" name="login" class="btn btn-primary btn-block" data-mdb-ripple-init onclick="javascript:doAuthentication();">Login</button>
               <div>
-					<form method="post" action="<%= session.getAttribute("TREMOLO_AUTH_URI") %>" id="webauthnResponseForm">
+					<form method="post" action="<%= Encode.forHtmlAttribute(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>" id="webauthnResponseForm">
 						<input type="hidden" name="webauthnResponse" id="webauthnResponse" />
 						<input type="hidden" name="serverProperty" id="serverProperty" />
 					</form>
@@ -103,7 +104,7 @@ if (reqHolder != null) {
 function doAuthentication() {
 	//document.getElementById('login').disabled = true;
 	var xhr = new XMLHttpRequest();
-    xhr.open('GET', "<%= session.getAttribute("TREMOLO_AUTH_URI") %>?requestOptions=true", true);
+    xhr.open('GET', "<%= Encode.forJavaScriptBlock(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>?requestOptions=true", true);
     xhr.responseType = 'json';
     
     xhr.onload = function() {

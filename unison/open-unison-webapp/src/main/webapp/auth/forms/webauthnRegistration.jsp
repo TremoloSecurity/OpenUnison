@@ -15,6 +15,7 @@ limitations under the License.
  -->
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8" import="java.util.*,com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"%>
+<%@ page import="org.owasp.encoder.Encode" %>
     
 <!DOCTYPE html>
 <html lang="en">
@@ -83,7 +84,7 @@ if (reqHolder != null) {
             </div>
             
           </div>
-          <input type="hidden" name="target" id="target" value="<%=targetURL%>" />
+          <input type="hidden" name="target" id="target" value="<%= Encode.forHtmlAttribute(targetURL) %>" />
         </div>
       </div>
 
@@ -105,7 +106,7 @@ if (reqHolder != null) {
 function registerKey() {
 	document.getElementById('register').disabled = true;
 	var xhr = new XMLHttpRequest();
-    xhr.open('GET', "<%= request.getAttribute("tremolo.io/webauthn/challengeurl") %>", true);
+    xhr.open('GET', "<%= Encode.forJavaScriptBlock(String.valueOf(request.getAttribute("tremolo.io/webauthn/challengeurl"))) %>", true);
     xhr.responseType = 'json';
     
     xhr.onload = function() {
@@ -139,7 +140,7 @@ function registerKey() {
         	    
         	    
         	    var xhr = new XMLHttpRequest();
-        	    xhr.open('POST', "<%= request.getAttribute("tremolo.io/webauthn/finishregistration") %>", true);
+                xhr.open('POST', "<%= Encode.forJavaScriptBlock(String.valueOf(request.getAttribute("tremolo.io/webauthn/finishregistration"))) %>", true);
         	    xhr.setRequestHeader("Content-Type", "application/json");
         	    xhr.responseType = 'json';
         	    
@@ -151,7 +152,7 @@ function registerKey() {
         	        	document.getElementById("msg").innerHTML="Registration complete, you may now login with your WebAuthn device";   	
         	        } else {
         	        	document.getElementById('register').disabled = false;
-        	        	document.getElementById("msg").innerHTML = xhr.response.error;
+                        document.getElementById("msg").textContent = xhr.response.error;
         	        }
         	    }
         	    

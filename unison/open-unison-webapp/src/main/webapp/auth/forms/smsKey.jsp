@@ -16,6 +16,7 @@ limitations under the License.
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"
 	import="com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"%>
+<%@ page import="org.owasp.encoder.Encode" %>
 <!DOCTYPE html>
 <html lang="en">
 <%
@@ -56,9 +57,9 @@ String respMsg = (String) request.getSession().getAttribute("tremolo.io/otp/subj
     </div>
     <div class="col vh-100 col-md-7 col-lg-6 col-xl-4 d-inline-block d-flex align-items-center ">
       <div class="container">
-        <form class="bg-white rounded shadow-5-strong p-5" action="<%=session.getAttribute("TREMOLO_AUTH_URI")%>" method="post">
+        <form class="bg-white rounded shadow-5-strong p-5" action="<%= Encode.forHtmlAttribute(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>" method="post">
           <div class="row row-cols-1  ">
-            <div class="col text-center"><img src="<%= auth %>images/ts_logo.png" class="center-block" /></div>
+            <div class="col text-center"><img src="<%= Encode.forHtmlAttribute(auth) %>images/ts_logo.png" class="center-block" /></div>
 
           </div>
           <div class="row row-cols-1">
@@ -68,7 +69,7 @@ String respMsg = (String) request.getSession().getAttribute("tremolo.io/otp/subj
           <% if (respMsg != null) { %>
           <div class="row row-cols-1">
             <div class="col">
-              <div id="alert-text" class="alert alert-info">A code was sent to you with the subject <b><%= request.getSession().getAttribute("tremolo.io/otp/subject") %></b></div>
+              <div id="alert-text" class="alert alert-info">A code was sent to you with the subject <b><%= Encode.forHtmlContent(String.valueOf(request.getSession().getAttribute("tremolo.io/otp/subject"))) %></b></div>
 
             </div>
           </div>
@@ -85,7 +86,7 @@ String respMsg = (String) request.getSession().getAttribute("tremolo.io/otp/subj
           <div class="row row-cols-1">
             <div class="col">
               <div class="form-outline mb-4" data-mdb-input-init>
-                Didn't receive a code? <a href="<%=session.getAttribute("TREMOLO_AUTH_URI")%>">Send another code</a>
+                Didn't receive a code? <a href="<%= Encode.forHtmlAttribute(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>">Send another code</a>
               </div>
             </div>
           </div>
@@ -97,7 +98,7 @@ String respMsg = (String) request.getSession().getAttribute("tremolo.io/otp/subj
               <button type="reset" id="reset" name="reset" class="btn btn-primary btn-block" data-mdb-ripple-init>Reset Form</button>
             </div>
           </div>
-          <input type="hidden" name="target" id="target" value="<%=targetURL%>" />
+          <input type="hidden" name="target" id="target" value="<%= Encode.forHtmlAttribute(targetURL) %>" />
         </form>
       </div>
 

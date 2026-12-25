@@ -53,7 +53,7 @@ limitations under the License.
 	response.addCookie(appCookieName);
 %>
 
-<form action="<%= reqHolder.getURL() %>" method="post" name="autoForm" id="autoForm" >
+<form action="<%= Encode.forHtmlAttribute(reqHolder.getURL()) %>" method="post" name="autoForm" id="autoForm" >
 	<% while (paramNames.hasNext())  { %>
 		<% String paramName = paramNames.next(); 
 		   Attribute attr = reqHolder.getParams().get(paramName);
