@@ -55,7 +55,7 @@ import com.tremolosecurity.proxy.TremoloHttpSession;
 import com.tremolosecurity.proxy.myvd.MyVDConnection;
 import com.tremolosecurity.proxy.util.ProxyConstants;
 import com.tremolosecurity.saml.*;
-
+import org.opensaml.xmlsec.signature.P;
 
 
 public class FormLoginAuthMech implements AuthMechanism {
@@ -92,7 +92,17 @@ public class FormLoginAuthMech implements AuthMechanism {
 	@Override
 	public void doPost(HttpServletRequest req, HttpServletResponse resp,AuthStep as)
 			throws ServletException, IOException {
-		
+
+		if (req.getAttribute("tremolo.io/initial-auth") != null && req.getAttribute("tremolo.io/initial-auth").equals("true")) {
+			// not submiting the request, just the initial post
+			HttpSession session = ((HttpServletRequest) req).getSession();
+			HashMap<String,Attribute> authParams = (HashMap<String,Attribute>) session.getAttribute(ProxyConstants.AUTH_MECH_PARAMS);
+			ConfigManager cfg = (ConfigManager) req.getAttribute(ProxyConstants.TREMOLO_CFG_OBJ);
+			String formURI = authParams.get(LOGIN_JSP).getValues().get(0);
+			resp.sendRedirect(formURI);
+			return;
+		}
+
 		String userDN = null;
 		
 		MyVDConnection myvd = cfgMgr.getMyVD();

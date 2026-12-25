@@ -448,6 +448,9 @@ public class AuthManagerImpl implements AuthManager {
 					curStep.setExecuted(true);
 				}
 
+				req.setAttribute("tremolo.io/initial-auth","true");
+
+
 				if (req.getMethod().equalsIgnoreCase("get")) {
 					mech.doGet(req, resp, curStep);
 				} else if (req.getMethod().equalsIgnoreCase("post")) {
