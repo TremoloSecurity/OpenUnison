@@ -149,6 +149,50 @@ public class AuthManagerImpl implements AuthManager {
 
 	}
 
+
+	public void createAuthSteps(ArrayList<AuthStep> auths,AuthChainType act,HttpServletRequest req,String finalURL,AuthController actl) throws ServletException {
+		int id = 0;
+		RequestHolder reqHolder = actl.getHolder();
+		for (AuthMechType amt : act.getAuthMech()) {
+			AuthStep as = new AuthStep();
+			as.setId(id);
+			as.setExecuted(false);
+			as.setRequired(amt.getRequired().equals("required"));
+
+			as.setSuccess(false);
+			auths.add(as);
+			id++;
+		}
+
+		boolean anyRequired = false;
+		for (AuthStep as : auths) {
+			if (as.isRequired()) {
+				anyRequired = true;
+				break;
+			}
+		}
+
+		if (!anyRequired) {
+			act.setFinishOnRequiredSucess(true);
+		}
+
+		int step = 0;
+
+		HashMap<String, Attribute> params = new HashMap<String, Attribute>();
+		ProxyUtil.loadParams(req, params);
+		try {
+			reqHolder = new RequestHolder(RequestHolder.getMethod(req
+					.getMethod()), params, finalURL, act.getName(),((ProxyRequest) req).getQueryStringParams());
+			actl.setHolder(reqHolder);
+		} catch (Exception e) {
+			throw new ServletException("Error creating request holder", e);
+		}
+
+		if (! auths.isEmpty()) {
+			actl.setCurrentStep(auths.get(0));
+		}
+	}
+
 	/* (non-Javadoc)
 	 * @see com.tremolosecurity.proxy.auth.sys.AuthManager#execAuth(jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse, jakarta.servlet.http.HttpSession, boolean, com.tremolosecurity.config.util.UrlHolder, com.tremolosecurity.config.xml.AuthChainType, java.lang.String, com.tremolosecurity.proxy.util.NextSys)
 	 */
@@ -196,43 +240,9 @@ public class AuthManagerImpl implements AuthManager {
 
 		ArrayList<AuthStep> auths = actl.getAuthSteps();
 		if (auths.size() == 0) {
-
-			int id = 0;
-			for (AuthMechType amt : act.getAuthMech()) {
-				AuthStep as = new AuthStep();
-				as.setId(id);
-				as.setExecuted(false);
-				as.setRequired(amt.getRequired().equals("required"));
-
-				as.setSuccess(false);
-				auths.add(as);
-				id++;
-			}
-
-			boolean anyRequired = false;
-			for (AuthStep as : auths) {
-				if (as.isRequired()) {
-					anyRequired = true;
-					break;
-				}
-			}
-
-			if (!anyRequired) {
-				act.setFinishOnRequiredSucess(true);
-			}
-
+			this.createAuthSteps(auths,act,req,finalURL,actl);
 			step = 0;
-			
-			HashMap<String, Attribute> params = new HashMap<String, Attribute>();
-			ProxyUtil.loadParams(req, params);
-			try {
-				reqHolder = new RequestHolder(RequestHolder.getMethod(req
-						.getMethod()), params, finalURL, act.getName(),((ProxyRequest) req).getQueryStringParams());
-				actl.setHolder(reqHolder);
-			} catch (Exception e) {
-				throw new ServletException("Error creating request holder", e);
-			}
-
+			reqHolder = actl.getHolder();
 		} else {
 			reqHolder = actl.getHolder();
 			boolean clearAllNotRequired = false;
@@ -448,7 +458,10 @@ public class AuthManagerImpl implements AuthManager {
 					curStep.setExecuted(true);
 				}
 
-				req.setAttribute("tremolo.io/initial-auth","true");
+				if (req.getAttribute("tremolo.io/initial-auth") != null) {
+					req.setAttribute("tremolo.io/initial-auth","true");
+				}
+
 
 
 				if (req.getMethod().equalsIgnoreCase("get")) {
@@ -633,6 +646,8 @@ public class AuthManagerImpl implements AuthManager {
 			RequestHolder reqHolder, AuthController actl, NextSys next)
 			throws IOException, ServletException {
 
+		boolean ignorePost = false;
+
 		ConfigManager cfg = (ConfigManager) req
 				.getAttribute(ProxyConstants.TREMOLO_CFG_OBJ);
 		AuthInfo ai = actl.getAuthInfo();
@@ -720,8 +735,14 @@ public class AuthManagerImpl implements AuthManager {
 				break;
 
 			case POST:
-				redirURL = new StringBuffer(holder.getConfig()
-						.getAuthFormsPath()).append("postPreservation.jsp");
+
+				if (req.getSession().getAttribute("tremolo.io/post-auth-force-redirect") != null && req.getSession().getAttribute("tremolo.io/post-auth-force-redirect").equals("true")) {
+					redirURL = new StringBuffer(reqHolder.getURL());
+					ignorePost = true;
+				} else {
+					redirURL = new StringBuffer(holder.getConfig().getAuthFormsPath()).append("postPreservation.jsp");
+				}
+
 				break;
 
 			default:
@@ -790,7 +811,12 @@ public class AuthManagerImpl implements AuthManager {
 			PostAuthSuccess postAuth = (PostAuthSuccess) req.getAttribute(PostAuthSuccess.POST_AUTH_ACTION);
 			
 			if (postAuth != null) {
-				postAuth.runAfterSuccessfulAuthentication(req, resp, holder, act, reqHolder, actl, next);
+				if (ignorePost) {
+					resp.sendRedirect(redirURL.toString());
+				} else {
+					postAuth.runAfterSuccessfulAuthentication(req, resp, holder, act, reqHolder, actl, next);
+				}
+
 			} else if (!req.getRequestURI().startsWith(cfg.getAuthPath())) {
 
 				next.nextSys(req, resp);

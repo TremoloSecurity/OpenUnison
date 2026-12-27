@@ -23,7 +23,11 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Set;
 
+import com.tremolosecurity.config.xml.AuthMechType;
+import com.tremolosecurity.config.xml.MechanismType;
+import com.tremolosecurity.server.GlobalEntries;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.apache.logging.log4j.Logger;
@@ -201,6 +205,8 @@ public class ProxyTools {
 		
 		return proxyToURL;
 	}
+
+
 	
 	/*public  String elementToString(Node n) {
 
@@ -258,4 +264,14 @@ public class ProxyTools {
 
 	    return sb.toString();
 	  }*/
+
+	public MechanismType getFirstInstanceOfAuthMechanismByType(String name) {
+        for (MechanismType mech : GlobalEntries.getGlobalEntries().getConfigManager().getCfg().getAuthMechs().getMechanism()) {
+            if (mech.getClassName().equalsIgnoreCase(name)) {
+                return mech;
+            }
+        }
+
+		return null;
+    }
 }

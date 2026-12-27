@@ -21,6 +21,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.security.Provider;
@@ -228,7 +230,8 @@ static Logger logger = org.apache.logging.log4j.LogManager.getLogger(UnisonServl
 					
 					if (authMech != null) {
 						String finalURL = authMech.getFinalURL(pr, resp);
-						
+
+
 						
 						if (resp.getStatus() == 302) {
 							//redirect sent, stop processing
@@ -237,6 +240,14 @@ static Logger logger = org.apache.logging.log4j.LogManager.getLogger(UnisonServl
 						
 						
 						if (finalURL != null) {
+
+							try {
+								URI uri = new URI(finalURL);
+							} catch (URISyntaxException e) {
+								logger.warn(String.format("Invalid URL for final URL: %s", finalURL));
+								resp.sendError(HttpServletResponse.SC_BAD_REQUEST);
+								return;
+							}
 						
 							holder = cfg.findURL(finalURL);
 							
@@ -286,6 +297,17 @@ static Logger logger = org.apache.logging.log4j.LogManager.getLogger(UnisonServl
 								if ((holder.getApp() == null || holder.getApp().getCookieConfig() == null || holder.getApp().getCookieConfig() == null || holder.getApp().getCookieConfig().isCookiesEnabled() == null)  || holder.getApp().getCookieConfig().isCookiesEnabled()) {
 									ProxyResponse.addCookieToResponse(holder, appCookieName, (HttpServletResponse) response);
 								}
+
+								// if we have an actl, need to set it up to trigger the authentication process
+								AuthController actl = (AuthController) sharedSession.getAttribute(ProxyConstants.AUTH_CTL);
+								actl.getAuthInfo().setAuthComplete(false);
+								actl.getAuthInfo().setAuthLevel(act.getLevel());
+								actl.getAuthInfo().setAuthChain(act.getName());
+								request.setAttribute("tremolo.io/initial-auth","false");
+								sharedSession.setAttribute("tremolo.io/post-auth-force-redirect","true");
+
+
+
 								//resp.addCookie(appCookieName);
 								
 							}

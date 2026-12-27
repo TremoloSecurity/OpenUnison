@@ -17,12 +17,29 @@ limitations under the License.
 	pageEncoding="UTF-8"
 	import="com.tremolosecurity.proxy.auth.*,com.tremolosecurity.proxy.util.*,com.tremolosecurity.config.util.*"%>
 <%@ page import="org.owasp.encoder.Encode" %>
+<%@ page import="com.tremolosecurity.proxy.ProxyUtil" %>
+<%@ page import="com.tremolosecurity.config.xml.MechanismType" %>
 <!DOCTYPE html>
 <html lang="en">
 <%
 RequestHolder reqHolder = ((AuthController) session.getAttribute(ProxyConstants.AUTH_CTL)).getHolder();
 String targetURL = "";
 String auth = "/auth/forms/";
+
+  String authURI = (String) session.getAttribute("TREMOLO_AUTH_URI");
+
+  if (authURI == null) {
+
+    // if there's no auth uri, assume the default for form login
+    MechanismType mech = ProxyTools.getInstance().getFirstInstanceOfAuthMechanismByType("com.tremolosecurity.proxy.auth.FormLoginAuthMech");
+    if (mech != null) {
+      authURI = mech.getUri();
+    } else {
+      authURI = "/auth/formlogin";
+    }
+
+
+  }
 
 if (reqHolder != null) {
 	ConfigManager cfg = (ConfigManager) request.getAttribute(ProxyConstants.TREMOLO_CFG_OBJ);
@@ -55,7 +72,7 @@ if (reqHolder != null) {
     </div>
     <div class="col vh-100 col-md-7 col-lg-6 col-xl-4 d-inline-block d-flex align-items-center ">
       <div class="container">
-        <form class="bg-white rounded shadow-5-strong p-5" action="<%= Encode.forHtmlAttribute(String.valueOf(session.getAttribute("TREMOLO_AUTH_URI"))) %>" method="post">
+        <form class="bg-white rounded shadow-5-strong p-5" action="<%= Encode.forHtmlAttribute(authURI) %>" method="post">
           <div class="row row-cols-1  ">
             <div class="col text-center"><img src="<%= Encode.forHtmlAttribute(auth) %>images/ts_logo.png" class="center-block" /></div>
 

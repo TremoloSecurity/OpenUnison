@@ -144,7 +144,9 @@ public class AuthMgrSys {
 		act = AuthManagerImpl.buildACT(act, cfgMgr);
 		
 		int step = 0;
-		
+
+
+
 		if (as != null) {
 			AuthMechType amt = act.getAuthMech().get(as.getId());
 			String amtName = amt.getName();

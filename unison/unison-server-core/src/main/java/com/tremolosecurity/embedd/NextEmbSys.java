@@ -19,6 +19,10 @@ package com.tremolosecurity.embedd;
 
 import java.io.IOException;
 
+import com.tremolosecurity.config.util.UrlHolder;
+import com.tremolosecurity.config.xml.AuthChainType;
+import com.tremolosecurity.proxy.auth.*;
+import com.tremolosecurity.proxy.auth.sys.AuthManagerImpl;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletContext;
@@ -34,11 +38,6 @@ import com.tremolosecurity.proxy.ConfigSys;
 import com.tremolosecurity.proxy.ConfigSys;
 import com.tremolosecurity.proxy.ProxyRequest;
 import com.tremolosecurity.proxy.ProxySys;
-import com.tremolosecurity.proxy.auth.AuthController;
-import com.tremolosecurity.proxy.auth.AuthFilter;
-import com.tremolosecurity.proxy.auth.AuthMgrSys;
-import com.tremolosecurity.proxy.auth.AuthSys;
-import com.tremolosecurity.proxy.auth.AzSys;
 import com.tremolosecurity.proxy.auth.util.AuthStep;
 import com.tremolosecurity.proxy.az.AzFilter;
 import com.tremolosecurity.proxy.util.NextSys;
@@ -117,6 +116,17 @@ public class NextEmbSys implements NextSys {
 					AuthController actl = (AuthController) request.getSession().getAttribute(ProxyConstants.AUTH_CTL);
 					
 					if (actl != null) {
+						if (actl.getAuthSteps().size() == 0) {
+							RequestHolder requestHolder = actl.getHolder();
+							AuthChainType act = cfgSys.getConfigManager().getAuthChains().get(actl.getAuthInfo().getAuthChain());
+							if (act != null) {
+								AuthMechanism authMech = cfgSys.getConfigManager().getAuthMech(request.getRequestURI());
+								String finalURL = authMech.getFinalURL(request, response);
+								((AuthManagerImpl)cfgSys.getConfigManager().getAuthManager()).createAuthSteps(actl.getAuthSteps(),act,request,finalURL,actl);
+							}
+
+						}
+
 						AuthStep curStep = actl.getCurrentStep();
 						
 						if (curStep != null) {
