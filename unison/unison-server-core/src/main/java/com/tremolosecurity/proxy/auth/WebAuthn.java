@@ -36,10 +36,12 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 
 import com.novell.ldap.util.ByteArray;
+import com.tremolosecurity.openunison.OpenUnisonConstants;
 import com.tremolosecurity.provisioning.core.ProvisioningException;
 import com.tremolosecurity.proxy.TremoloHttpSession;
 import com.tremolosecurity.proxy.auth.webauthn.ServerPropertyHolder;
 import com.tremolosecurity.util.LdapUtils;
+import com.webauthn4j.util.exception.WebAuthnException;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -190,7 +192,7 @@ public class WebAuthn implements AuthMechanism {
 				
 				ServerProperty serverProperty = new ServerProperty(new Origin(request.getRequestURL().toString()),
 						WebAuthnRegistration.getRpId(request), challenge, null);
-				ServerPropertyHolder serverPropertyHolder = new ServerPropertyHolder();
+				ServerPropertyHolder serverPropertyHolder = new ServerPropertyHolder((String) request.getSession().getAttribute(OpenUnisonConstants.TREMOLO_SESSION_ID));
 				serverPropertyHolder.loadFromServerProperty(serverProperty);
 //				byte[] yourBytes = JsonTools.writeObjectToJson(serverPropertyHolder).getBytes(java.nio.charset.StandardCharsets.UTF_8);
 //
@@ -288,6 +290,16 @@ public class WebAuthn implements AuthMechanism {
             } catch (ProvisioningException e) {
                 throw new ServletException("could not decrypt serverProperties",e);
             }
+
+			String currentSessionId = (String) request.getSession().getAttribute(OpenUnisonConstants.TREMOLO_SESSION_ID);
+			if (! serverPropertyHolder.getSessionId().equals(currentSessionId)) {
+				logger.warn(String.format("Session ID %s does not match", currentSessionId));
+				as.setExecuted(true);
+				as.setSuccess(false);
+				holder.getConfig().getAuthManager().nextAuth(request, response, session, false);
+				return;
+			}
+
             ServerProperty serverProperty = serverPropertyHolder.getServerProperty();
 			
 			
@@ -607,6 +619,16 @@ public class WebAuthn implements AuthMechanism {
 			} catch (ProvisioningException e) {
 				throw new ServletException("could not decrypt serverProperties",e);
 			}
+
+			String currentSessionId = (String) request.getSession().getAttribute(OpenUnisonConstants.TREMOLO_SESSION_ID);
+			if (! serverPropertyHolder.getSessionId().equals(currentSessionId)) {
+				logger.warn(String.format("Session ID %s does not match", currentSessionId));
+				as.setExecuted(true);
+				as.setSuccess(false);
+				holder.getConfig().getAuthManager().nextAuth(request, response, session, false);
+				return;
+			}
+
 			ServerProperty serverProperty = serverPropertyHolder.getServerProperty();
 			
 

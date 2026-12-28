@@ -116,7 +116,7 @@ public class NextEmbSys implements NextSys {
 					AuthController actl = (AuthController) request.getSession().getAttribute(ProxyConstants.AUTH_CTL);
 					
 					if (actl != null) {
-						if (actl.getAuthSteps().size() == 0) {
+						if (actl.getAuthSteps().size() == 0 && (actl.getAuthInfo() == null || actl.getAuthInfo().getAuthLevel() > 0)) {
 							RequestHolder requestHolder = actl.getHolder();
 							AuthChainType act = cfgSys.getConfigManager().getAuthChains().get(actl.getAuthInfo().getAuthChain());
 							if (act != null) {

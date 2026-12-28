@@ -458,7 +458,7 @@ public class AuthManagerImpl implements AuthManager {
 					curStep.setExecuted(true);
 				}
 
-				if (req.getAttribute("tremolo.io/initial-auth") != null) {
+				if (req.getAttribute("tremolo.io/initial-auth") == null) {
 					req.setAttribute("tremolo.io/initial-auth","true");
 				}
 

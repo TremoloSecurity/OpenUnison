@@ -27,9 +27,10 @@ public class ServerPropertyHolder {
     byte[] tokenBindingId;
     String rpId;
     Challenge challenge;
+    String sessionId;
 
-    public ServerPropertyHolder() {
-
+    public ServerPropertyHolder(String sessionId) {
+        this.sessionId = sessionId;
     }
 
     public void loadFromServerProperty(ServerProperty serverProperty) {
@@ -73,5 +74,9 @@ public class ServerPropertyHolder {
 
     public void setChallenge(Challenge challenge) {
         this.challenge = challenge;
+    }
+
+    public String getSessionId() {
+        return sessionId;
     }
 }

@@ -38,6 +38,7 @@ import java.util.zip.DeflaterOutputStream;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 
+import com.tremolosecurity.openunison.OpenUnisonConstants;
 import com.tremolosecurity.provisioning.core.ProvisioningException;
 import com.tremolosecurity.proxy.auth.webauthn.ServerPropertyHolder;
 import jakarta.servlet.ServletException;
@@ -159,7 +160,7 @@ public class WebAuthnRegistration implements HttpFilter {
 		        String b64UrlId = Base64.getUrlEncoder().encodeToString(webAuthnUserData.getId());
 		        
 		        ServerProperty serverProperty = new ServerProperty(new Origin(request.getRequestURL().toString()), rpId, challenge, webAuthnUserData.getId());
-				ServerPropertyHolder serverPropertyHolder = new ServerPropertyHolder();
+				ServerPropertyHolder serverPropertyHolder = new ServerPropertyHolder((String) request.getSession().getAttribute(OpenUnisonConstants.TREMOLO_SESSION_ID));
 				serverPropertyHolder.loadFromServerProperty(serverProperty);
 		        
 		        
@@ -280,6 +281,13 @@ public class WebAuthnRegistration implements HttpFilter {
 		} catch (ProvisioningException e) {
 			throw new ServletException("could not decrypt serverProperties",e);
 		}
+
+		String currentSessionId = (String) request.getSession().getAttribute(OpenUnisonConstants.TREMOLO_SESSION_ID);
+		if (! serverPropertyHolder.getSessionId().equals(currentSessionId)) {
+			throw new WebAuthnException("Session id mismatch");
+		}
+
+
 		ServerProperty serverProperty = serverPropertyHolder.getServerProperty();
 
 		//ServerProperty serverProperty = (ServerProperty) JsonTools.readObjectFromJson(jsonServerProperty);
