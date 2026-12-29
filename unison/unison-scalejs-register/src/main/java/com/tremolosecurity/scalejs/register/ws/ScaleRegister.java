@@ -147,6 +147,8 @@ public class ScaleRegister implements HttpFilter {
 		ScaleError errors = new ScaleError();
 		String json = new String( (byte[]) request.getAttribute(ProxySys.MSG_BODY));
 		NewUserRequest newUser = gson.fromJson(json, NewUserRequest.class);
+
+
 		
 		if (scaleConfig.isRequireReCaptcha()) {
 			if (newUser.getReCaptchaCode() == null || newUser.getReCaptchaCode().isEmpty()) {
@@ -195,6 +197,10 @@ public class ScaleRegister implements HttpFilter {
 				errors.getErrors().add("Password is required");
 			} else if (! newUser.getPassword().equals(newUser.getPassword2())) {
 				errors.getErrors().add("Passwords must match");
+			}
+		} else {
+			if (newUser.getPassword() != null || newUser.getPassword2() != null) {
+				errors.getErrors().add("Password not allowed");
 			}
 		}
 		
@@ -280,6 +286,13 @@ public class ScaleRegister implements HttpFilter {
 				
 			}
 		}
+
+		// make sure no extra attributes were added
+		newUser.getAttributes().forEach((name,value) -> {
+			if (! scaleConfig.getAttributes().containsKey(name)) {
+				errors.getErrors().add(String.format("Unknown attribute %s",name));
+			}
+		} );
 		
 		
 		WFCall wfcall = null;
@@ -310,7 +323,7 @@ public class ScaleRegister implements HttpFilter {
 			
 			
 			
-			for (String attrName : newUser.getAttributes().keySet()) {
+			for (String attrName : this.scaleConfig.getAttributes().keySet()) {
 				user.getAttributes().add(new Attribute(attrName,newUser.getAttributes().get(attrName)));	
 			}
 			
