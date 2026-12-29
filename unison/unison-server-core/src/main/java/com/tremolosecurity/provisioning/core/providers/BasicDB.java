@@ -1779,12 +1779,14 @@ public class BasicDB implements BasicDBInterface {
 
                         break;*/
 			case SUBSTR:{
-				attribName = root.getName();
-				filter.append(attribName);
-				filter.append(" LIKE '");
-				boolean noStarLast = false;
 
-				filter.append(root.getValue().replace('*','%')).append('\'');
+				attribName = root.getName();
+
+				filter.append(attribName);
+				filter.append(" LIKE ?");
+				
+				vals.add(new NVP(root.getName(),root.getValue().replace('*','%')));
+
 
 				break;
 			}
