@@ -41,6 +41,7 @@ import com.tremolosecurity.proxy.util.ProxyConstants;
 import com.tremolosecurity.proxy.util.ProxyTools;
 import com.tremolosecurity.saml.Attribute;
 import com.tremolosecurity.server.GlobalEntries;
+import com.tremolosecurity.util.LdapUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.log4j.Logger;
@@ -203,7 +204,7 @@ public class Scim implements HttpFilter {
                 if (this.lookupFromLDAP) {
                     // load from MyVD - create a SCIM object
 
-                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.idAttributeName + "=" + id + ")", new ArrayList<String>());
+                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.idAttributeName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
                     if (!res.hasMore()) {
                         err(request, response, 404, "objectNotFound", "Could not find the created object");
                         return;
@@ -249,7 +250,7 @@ public class Scim implements HttpFilter {
             case "Groups":
                 String groupid = null;
                 if (this.lookupFromLDAP) {
-                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + id + ")", new ArrayList<String>());
+                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
 
                     if (!res.hasMore()) {
                         err(request, response, 404, "objectNotFound", "Could not find the object");
@@ -400,7 +401,7 @@ public class Scim implements HttpFilter {
             case "Groups":
                 String displayName = null;
                 if (this.lookupFromLDAP) {
-                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + id + ")", new ArrayList<String>());
+                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
 
                     if (!res.hasMore()) {
                         err(request, response, 404, "objectNotFound", "Could not find the object");
@@ -490,7 +491,7 @@ public class Scim implements HttpFilter {
                                     // need to get all the current members
                                     ObjectNode currentGroup = null;
                                     if (this.lookupFromLDAP) {
-                                        LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + id + ")", new ArrayList<String>());
+                                        LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
                                         if (!res.hasMore()) {
                                             err(request, response, 404, "objectNotFound", "Could not find the  object");
                                             return;
@@ -561,7 +562,7 @@ public class Scim implements HttpFilter {
 
                 ObjectNode copy = null;
                 if (this.lookupFromLDAP) {
-                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + id + ")", new ArrayList<String>());
+                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
                     if (!res.hasMore()) {
                         err(request, response, 404, "objectNotFound", "Could not find the  object");
                         return;
@@ -604,7 +605,7 @@ public class Scim implements HttpFilter {
                 // load from MyVD - create a SCIM object
                 final ObjectNode copyuser = M.createObjectNode();
                 if (this.lookupFromLDAP) {
-                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.idAttributeName + "=" + id + ")", new ArrayList<String>());
+                    LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.idAttributeName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
 
 
                     if (!res.hasMore()) {
@@ -865,7 +866,7 @@ public class Scim implements HttpFilter {
                     if (p[0].equalsIgnoreCase("Users")) {
 
                         if (this.lookupFromLDAP) {
-                            LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.idAttributeName + "=" + id + ")", new ArrayList<String>());
+                            LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.idAttributeName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
                             if (!res.hasMore()) {
                                 err(request, response, 404, "objectNotFound", "Could not find the  object");
                                 return;
@@ -896,7 +897,7 @@ public class Scim implements HttpFilter {
 
                     } else {
                         if (this.lookupFromLDAP) {
-                            LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + id + ")", new ArrayList<String>());
+                            LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
                             if (!res.hasMore()) {
                                 err(request, response, 404, "objectNotFound", "Could not find the  object");
                                 return;
@@ -1168,7 +1169,7 @@ public class Scim implements HttpFilter {
                     } else {
                         ObjectNode copy = null;
                         if (this.lookupFromLDAP) {
-                            LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupLookupAttributeName + "=" + displayName + ")", new ArrayList<String>());
+                            LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupLookupAttributeName + "=" + LdapUtils.escapeLdapFilterValue(displayName) + ")", new ArrayList<String>());
                             if (!res.hasMore()) {
                                 err(request, response, 409, "objectNotFound", "Could not find the created object");
                                 return;
@@ -1217,7 +1218,7 @@ public class Scim implements HttpFilter {
                     String id = payload.get("id").asText();
                     ObjectNode currentGroup = null;
                     if (this.lookupFromLDAP) {
-                        LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + id + ")", new ArrayList<String>());
+                        LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
                         if (!res.hasMore()) {
                             err(request, response, 404, "objectNotFound", "Could not find the  object");
                             return;
@@ -1277,7 +1278,7 @@ public class Scim implements HttpFilter {
 
                     ObjectNode copy = null;
                     if (this.lookupFromLDAP) {
-                        LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + id + ")", new ArrayList<String>());
+                        LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.groupIdName + "=" + LdapUtils.escapeLdapFilterValue(id) + ")", new ArrayList<String>());
                         if (!res.hasMore()) {
                             err(request, response, 404, "objectNotFound", "Could not find the  object");
                             return;
@@ -1344,7 +1345,7 @@ public class Scim implements HttpFilter {
     private boolean memberGroupUpdate(HttpFilterRequest request,HttpFilterResponse response, String memberid, String displayName,boolean add) throws LDAPException, IOException, ProvisioningException {
         String userId = null;
         if (this.lookupFromLDAP) {
-            LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.idAttributeName + "=" + memberid + ")", new ArrayList<String>());
+            LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.idAttributeName + "=" + LdapUtils.escapeLdapFilterValue(memberid) + ")", new ArrayList<String>());
             if (!res.hasMore()) {
                 err(request, response, 404, "objectNotFound", "Could not find the member " + memberid);
                 return true;
@@ -1420,7 +1421,7 @@ public class Scim implements HttpFilter {
             String id = null;
             ObjectNode copy = null;
             if (this.lookupFromLDAP) {
-                LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.lookupAttributeName + "=" + uidAttr + ")", new ArrayList<String>());
+                LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase, 2, "(" + this.lookupAttributeName + "=" + LdapUtils.escapeLdapFilterValue(uidAttr) + ")", new ArrayList<String>());
                 if (!res.hasMore()) {
                     err(request, response, 409, "objectNotFound", "Could not find the created object");
                     return;
@@ -1612,7 +1613,7 @@ public class Scim implements HttpFilter {
 
 
     public String groupId2Dn(String memberid) throws LDAPException {
-        LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase,2,"(" + this.idAttributeName + "=" + memberid + ")",new ArrayList<String>());
+        LDAPSearchResults res = GlobalEntries.getGlobalEntries().getConfigManager().getMyVD().search(this.searchBase,2,"(" + this.idAttributeName + "=" + LdapUtils.escapeLdapFilterValue(memberid) + ")",new ArrayList<String>());
         if (! res.hasMore()) {
             return null;
         }
