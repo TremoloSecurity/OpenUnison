@@ -18,6 +18,7 @@ package com.tremolosecurity.provisioning.core.providers;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -43,6 +44,8 @@ import org.apache.http.impl.conn.BasicHttpClientConnectionManager;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.util.EntityUtils;
 import org.apache.logging.log4j.Logger;
+import org.bouncycastle.crypto.digests.MD5Digest;
+import org.bouncycastle.jcajce.provider.digest.MD5;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -53,7 +56,11 @@ import com.tremolosecurity.provisioning.core.User;
 import com.tremolosecurity.provisioning.core.UserStoreProvider;
 import com.tremolosecurity.provisioning.util.HttpCon;
 import com.tremolosecurity.saml.Attribute;
-
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Locale;
 
 public class MailChimp implements UserStoreProvider {
 	
@@ -196,16 +203,9 @@ public class MailChimp implements UserStoreProvider {
 				logger.warn("Could not parse json",e);
 				return ;
 			}
-			JSONObject exactMatches = (JSONObject) root.get("exact_matches");
-			JSONArray members = (JSONArray) exactMatches.get("members");
+
 			
-			if (members.size() == 0) {
-				//logger.error("Could not find '" + user.getUserID() + "'");
-				this.createUser(user, attributes, request);
-				return ;
-			}
-			
-			JSONObject member = (JSONObject) members.get(0);
+			JSONObject member = root;
 			
 			String id = (String) member.get("id");
 			
@@ -297,15 +297,9 @@ public class MailChimp implements UserStoreProvider {
 			logger.warn("Could not parse json",e);
 			return ;
 		}
-		JSONObject exactMatches = (JSONObject) root.get("exact_matches");
-		JSONArray members = (JSONArray) exactMatches.get("members");
+
 		
-		if (members.size() == 0) {
-			logger.error("Could not find '" + user.getUserID() + "'");
-			return ;
-		}
-		
-		JSONObject member = (JSONObject) members.get(0);
+		JSONObject member = root;
 		
 		String id = (String) member.get("id");
 		
@@ -365,15 +359,9 @@ public class MailChimp implements UserStoreProvider {
 			logger.warn("Could not parse json",e);
 			return null;
 		}
-		JSONObject exactMatches = (JSONObject) root.get("exact_matches");
-		JSONArray members = (JSONArray) exactMatches.get("members");
+
 		
-		if (members.size() == 0) {
-			logger.error("Could not find '" + userID + "'");
-			return null;
-		}
-		
-		JSONObject member = (JSONObject) members.get(0);
+		JSONObject member = root;//(JSONObject) members.get(0);
 		JSONObject merge = (JSONObject) member.get("merge_fields");
 		for (String attribute : attributes) {
 			if (attribute.equalsIgnoreCase("tags")) {
@@ -405,13 +393,25 @@ public class MailChimp implements UserStoreProvider {
 			
 	}
 
+	String subscriberHash(String email) throws NoSuchAlgorithmException {
+		byte[] address = email.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
+		return HexFormat.of().formatHex(MessageDigest.getInstance("MD5").digest(address));
+	}
+
 	private String getUserJSON(String userID, Map<String, Object> request, CloseableHttpResponse resp) {
 		String listID = (String) request.get("listID");
 		StringBuffer sb = new StringBuffer();
 
-		sb.append("https://").append(this.host).append("/3.0/search-members?query=").append(URLEncoder.encode(userID, java.nio.charset.StandardCharsets.UTF_8)).append("&list_id=").append(URLEncoder.encode(listID,java.nio.charset.StandardCharsets.UTF_8));
+		//sb.append("https://").append(this.host).append("/3.0/search-members?query=").append(URLEncoder.encode(userID, java.nio.charset.StandardCharsets.UTF_8)).append("&list_id=").append(URLEncoder.encode(listID,java.nio.charset.StandardCharsets.UTF_8));
 
-		String url = sb.toString();
+        try {
+            sb.append("https://").append(this.host).append("/3.0/lists/").append(URLEncoder.encode(listID, StandardCharsets.UTF_8)).append("/members/").append(URLEncoder.encode(subscriberHash(userID), StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
+
+
+        String url = sb.toString();
 		
 		HttpCon con = null;
 		String json = null;
