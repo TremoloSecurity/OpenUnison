@@ -19,15 +19,17 @@ limitations under the License.
 <!DOCTYPE html>
 <html lang="en">
 <% 
-		
-		RequestHolder reqHolder = ((AuthController) session.getAttribute(ProxyConstants.AUTH_CTL)).getHolder();
-		String auth = "/auth/forms/";
-		
-		if (reqHolder != null) {
-			ConfigManager cfg = (ConfigManager) request.getAttribute(ProxyConstants.TREMOLO_CFG_OBJ);
-			
-			auth = cfg.getAuthFormsPath();
-		}	
+		AuthController actl = (AuthController) session.getAttribute(ProxyConstants.AUTH_CTL);
+        if (actl != null) {
+            RequestHolder reqHolder = actl.getHolder();
+            String auth = "/auth/forms/";
+
+            if (reqHolder != null) {
+                ConfigManager cfg = (ConfigManager) request.getAttribute(ProxyConstants.TREMOLO_CFG_OBJ);
+
+                auth = cfg.getAuthFormsPath();
+            }
+        }
 		
 			%>
 

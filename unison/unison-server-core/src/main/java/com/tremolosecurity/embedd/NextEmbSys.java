@@ -121,8 +121,12 @@ public class NextEmbSys implements NextSys {
 							AuthChainType act = cfgSys.getConfigManager().getAuthChains().get(actl.getAuthInfo().getAuthChain());
 							if (act != null) {
 								AuthMechanism authMech = cfgSys.getConfigManager().getAuthMech(request.getRequestURI());
-								String finalURL = authMech.getFinalURL(request, response);
-								((AuthManagerImpl)cfgSys.getConfigManager().getAuthManager()).createAuthSteps(actl.getAuthSteps(),act,request,finalURL,actl);
+								// a null authMech generally means a token delegation
+								if (authMech != null) {
+									String finalURL = authMech.getFinalURL(request, response);
+									((AuthManagerImpl)cfgSys.getConfigManager().getAuthManager()).createAuthSteps(actl.getAuthSteps(),act,request,finalURL,actl);
+								}
+
 							}
 
 						}
